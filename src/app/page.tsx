@@ -4,18 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/client/api";
-import { slots, statuses, type Slot } from "@/lib/shared/plan";
 import type { HomeSummary } from "@/lib/shared/polls";
-import { PollBuilder, PollCard } from "@/components/polls";
-import {
-  CookingPot,
-  Utensils,
-  ChevronLeft,
-  ShoppingBasket,
-  Sun,
-  Moon,
-  Vote,
-} from "lucide-react";
+import { PollBuilder } from "@/components/polls";
+import { CalendarDays, ChevronLeft, CookingPot, Utensils } from "lucide-react";
+import { HomeMeals } from "./home-meals";
+import { HomeShopping } from "./home-shopping";
 import { Button } from "@/components/ui";
 import {
   Editor,
@@ -27,6 +20,7 @@ import {
 import { ProposalForm } from "@/components/proposal-form";
 import { kinds, type Kind, type Proposal } from "@/lib/shared/meals";
 import { jalali } from "@/lib/shared/date";
+import "./home.css";
 
 const icons = { home: "🏠", out: "🍽️", delivery: "🛵" };
 
@@ -82,16 +76,19 @@ export default function Home() {
   };
   const verb = change?.state === "archived" ? "بایگانی" : "پس گرفتن";
 
+  if (summary.isPending)
+    return <p className="loading" role="status">در حال دریافت برنامه…</p>;
+
   return (
     <section className="meals home">
-      <div className="line">
-        <h1>چی بخوریم؟</h1>
-        {home && <time dateTime={home.date}>{jalali(home.date)}</time>}
-      </div>
-      {summary.isPending && (
-        <p className="loading" role="status">
-          در حال دریافت برنامه…
-        </p>
+      {home && (
+        <div className="line home-date">
+          <time dateTime={home.date}>
+            <CalendarDays size={18} />
+            {new Intl.DateTimeFormat("fa-IR", { weekday: "long", timeZone: "UTC" }).format(new Date(home.date))}، {jalali(home.date)}
+          </time>
+          <Link className="text-action" href="/plan">برنامه هفتگی <ChevronLeft size={17} /></Link>
+        </div>
       )}
       {summary.isError && (
         <p role="alert">
@@ -101,96 +98,29 @@ export default function Home() {
           <Button onClick={() => summary.refetch()}>تلاش دوباره</Button>
         </p>
       )}
-      {home && (
-        <div className="pair today">
-          {(["lunch", "dinner"] as Slot[]).map((slot) => {
-            const meal = home.todayPlan.find((p) => p.mealSlot === slot);
-            const Icon = slot === "lunch" ? Sun : Moon;
-            return (
-              <Link
-                key={slot}
-                className="today-meal"
-                data-state={meal?.state}
-                href={"/plan#day-" + home.date}
-              >
-                <strong>
-                  <Icon size={20} aria-hidden />
-                  {slots[slot]} امروز
-                  <ChevronLeft size={16} aria-hidden />
-                </strong>
-                {meal ? (
-                  <>
-                    <b>
-                      {icons[meal.kind]} {meal.title}
-                    </b>
-                    <span>
-                      {statuses[meal.state]}{" "}
-                      {meal.proposedTime && <bdi>{meal.proposedTime}</bdi>}
-                    </span>
-                    <small>
-                      ثبت {meal.creatorName} · آخرین تغییر {meal.updaterName}
-                    </small>
-                  </>
-                ) : (
-                  <b className="schedule-link">
-                    برای {slots[slot]} برنامه بریز
-                  </b>
-                )}
-              </Link>
-            );
-          })}
-        </div>
-      )}
       <div className="home-columns">
         {home && (
-          <div className="home-polls">
-            <div className="line">
-              <h2>رأی‌گیری‌های باز</h2>
-              <Link className="history-link" href="/plan#polls">
-                سابقه و برنامه
-              </Link>
-            </div>
-            {!home.openPolls.length && (
-              <p>برای هفت روز پیش رو رأی‌گیری فعالی نداریم.</p>
-            )}
-            {home.openPolls.map((p) => (
-              <PollCard key={p.id} poll={p} />
-            ))}
-            <Button className="outline start-poll" onClick={() => build({})}>
-              <Vote size={20} />
-              شروع رأی‌گیری
-            </Button>
-          </div>
+          <>
+            <HomeMeals home={home} startPoll={() => build({})} done={setMessage} />
+            <HomeShopping home={home} done={setMessage} />
+          </>
         )}
-        <div className="home-food">
-          <div className="pair quick">
-            <Button onClick={() => suggest("home")}>
-              <CookingPot />
-              پیشنهاد غذا
-            </Button>
-            <Button onClick={() => suggest("out")}>
-              <Utensils />
-              بریم بیرون؟
-            </Button>
-          </div>
-          {home && (
-            <Link className="today-meal shopping-link" href="/shopping">
-              <span className="line">
-                <b className="flex items-center gap-2">
-                  <ShoppingBasket size={20} />
-                  افزودن به خرید
-                </b>
-                <span className="badge">
-                  {home.shoppingPendingCount.toLocaleString("fa-IR")} قلم مانده
-                </span>
-              </span>
-            </Link>
-          )}
+        <section className="home-food">
           <div className="line">
             <h2>{full ? "پیشنهادها" : "پیشنهادهای اخیر"}</h2>
             <Button className="text-action" onClick={() => expand(!full)}>
               {full ? "بازگشت" : "همه پیشنهادها"}
               <ChevronLeft size={18} />
+            </Button>
+          </div>
+          <div className="pair quick">
+            <Button onClick={() => suggest("home")}>
+              <CookingPot size={19} />
+              پیشنهاد غذا
+            </Button>
+            <Button onClick={() => suggest("out")}>
+              <Utensils size={18} />
+              بریم بیرون؟
             </Button>
           </div>
           {full && (
@@ -213,21 +143,7 @@ export default function Home() {
             list={list}
             preview={!full}
             previewRows={home?.proposals}
-            empty={
-              <>
-                <strong>
-                  {full && filter
-                    ? "پیشنهادی با این نوع نداریم."
-                    : "هنوز پیشنهادی نداریم."}
-                </strong>
-                <Button
-                  className="text-action"
-                  onClick={() => suggest((full && filter) || "home")}
-                >
-                  اولین غذا رو پیشنهاد بده!
-                </Button>
-              </>
-            }
+            empty={full && filter ? "پیشنهادی با این نوع نداریم." : "هنوز پیشنهادی نداریم."}
           >
             <div className="entries">
               {rows.map((p) => (
@@ -269,37 +185,15 @@ export default function Home() {
               ))}
             </div>
           </Results>
-          {home && (
-            <>
-              <div className="line">
-                <h2>وعده‌های بعدی</h2>
-                <Link className="history-link" href="/plan">
-                  برنامه هفتگی
-                </Link>
-              </div>
-              {!home.upcomingPlan.length && (
-                <p>برای روزهای بعد وعده‌ای ثبت نشده است.</p>
-              )}
-              {home.upcomingPlan.slice(0, 4).map((p) => (
-                <Link
-                  className="today-meal"
-                  href={`/plan?date=${p.mealDate}#day-${p.mealDate}`}
-                  key={p.id}
-                >
-                  {slots[p.mealSlot]} · {jalali(p.mealDate)} · {p.title}
-                </Link>
-              ))}
-              {builder && (
-                <PollBuilder
-                  date={home.date}
-                  proposal={builder.proposal}
-                  dismiss={() => build(undefined)}
-                />
-              )}
-            </>
-          )}
-        </div>
+        </section>
       </div>
+      {home && builder && (
+        <PollBuilder
+          {...home.nextMeal}
+          proposal={builder.proposal}
+          dismiss={() => build(undefined)}
+        />
+      )}
       {initial && <ProposalForm initial={initial} {...actions} />}
       {change && (
         <Editor

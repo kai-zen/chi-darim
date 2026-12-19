@@ -8,6 +8,7 @@ import { GET } from "../src/app/api/plan/route";
 import { PUT, PATCH } from "../src/app/api/plan/[date]/[slot]/route";
 import { connect, database } from "../src/lib/server/db";
 import { createProposal } from "../src/lib/server/proposals";
+import { nextMeal } from "../src/lib/server/home";
 import { addDays, familyDate, jalali, weekOf } from "../src/lib/shared/date";
 
 test("family midnight crosses Friday into Saturday and Nowruz", () => {
@@ -28,6 +29,25 @@ test("family midnight crosses Friday into Saturday and Nowruz", () => {
 
 const url = "http://localhost/api/plan";
 const day = "2026-03-21";
+
+test("home advances after meal cutoffs and skips finished or cancelled meals", () => {
+  const lunch = { date: day, slot: "lunch" };
+  const dinner = { date: day, slot: "dinner" };
+  const tomorrow = { date: addDays(day, 1), slot: "lunch" };
+  assert.deepEqual(nextMeal(day, "14:59", []), lunch);
+  assert.deepEqual(nextMeal(day, "15:00", []), dinner);
+  assert.deepEqual(nextMeal(day, "21:59", []), dinner);
+  assert.deepEqual(nextMeal(day, "22:00", []), tomorrow);
+  const eaten = { mealDate: day, mealSlot: "lunch", state: "eaten", proposedTime: null } as const;
+  assert.deepEqual(nextMeal(day, "13:00", [eaten]), dinner);
+  assert.deepEqual(nextMeal(day, "13:00", [eaten,
+    { ...eaten, mealSlot: "dinner", state: "cancelled" },
+  ]), tomorrow);
+  assert.deepEqual(nextMeal(day, "15:30", [
+    { ...eaten, state: "planned", proposedTime: "16:00" },
+  ]), lunch);
+});
+
 function read(query = "") {
   return GET(new Request(url + query));
 }

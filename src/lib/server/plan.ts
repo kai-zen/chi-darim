@@ -23,9 +23,9 @@ const select = `SELECT m.id,m.meal_date AS mealDate,m.meal_slot AS mealSlot,
   FROM meal_plan m JOIN proposals p ON p.id=m.proposal_id
   JOIN users c ON c.id=m.created_by JOIN users u ON u.id=m.updated_by`;
 
-export function familyToday() {
+export function familyToday(instant = new Date()) {
   try {
-    return familyDate(new Date(), process.env.FAMILY_TIME_ZONE ?? "");
+    return familyDate(instant, process.env.FAMILY_TIME_ZONE ?? "");
   } catch {
     throw new ApiError(500, "TIME_ZONE", "منطقهٔ زمانی خانواده در سرور تنظیم نشده یا نامعتبر است.");
   }

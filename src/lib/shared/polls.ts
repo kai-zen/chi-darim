@@ -1,5 +1,6 @@
 import type { Kind, Proposal } from "./meals";
 import type { PlanEntry, Slot } from "./plan";
+import type { ShoppingItem } from "./shopping";
 
 export type Option = {
   id: number; proposalId: number; title: string; kind: Kind;
@@ -15,5 +16,7 @@ export type Poll = {
 };
 export type HomeSummary = {
   date: string; todayPlan: PlanEntry[]; upcomingPlan: PlanEntry[];
+  nextMeal: { date: string; slot: Slot };
+  shoppingPreview: ShoppingItem[];
   openPolls: Poll[]; proposals: Proposal[]; shoppingPendingCount: number;
 };

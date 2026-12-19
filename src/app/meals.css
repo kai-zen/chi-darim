@@ -11,50 +11,6 @@ fieldset,
   margin-top: 20px;
   gap: 12px;
 }
-.home-columns,
-.home-food,
-.home-polls {
-  display: grid;
-  align-content: start;
-  gap: 12px;
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-}
-.home time {
-  font-size: 0.94rem;
-  color: var(--muted);
-  font-weight: 600;
-}
-.home .start-poll {
-  color: var(--accent);
-  background: #fffaf1;
-  border: 1px dashed #bb723c;
-}
-.home-polls > p,
-.home-food > p {
-  font-size: 0.94rem;
-}
-.home .shopping-link {
-  background: #edf5e6;
-  border-color: #c5dabc;
-}
-.home .shopping-link b,
-.shopping-link .badge {
-  color: #325739;
-}
-.shopping-link .badge {
-  background: #d6eacb;
-}
-.home .entries {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-}
-.home .entries article {
-  gap: 3px;
-}
-.home .entries h2 {
-  font-size: 1.07rem;
-}
 .meal-actions {
   gap: 10px;
 }
@@ -121,15 +77,6 @@ footer button {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-}
-.quick .button {
-  padding: 14px 4px;
-  font-size: 1.05rem;
-}
-.quick .button:last-child {
-  background: #ffe4ba;
-  color: #7a320c;
-  border: 1px solid #edc084;
 }
 .tabs {
   padding: 4px;
@@ -313,10 +260,6 @@ fieldset select,
   pointer-events: none;
 }
 @media (min-width: 700px) {
-  .home-columns:has(.home-polls) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px;
-  }
   .entries {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;

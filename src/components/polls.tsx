@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useState } from "react";
+import { useContext, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Actor } from "./family-shell";
 import { Button, Dialog } from "./ui";
@@ -140,7 +140,7 @@ function Finalize({ id, cancel, dismiss }: { id: number; cancel: boolean; dismis
   </Dialog>;
 }
 
-export function PollCard({ poll }: { poll: Poll }) {
+export function PollCard({ poll, heading }: { poll: Poll; heading?: ReactNode }) {
   const actor = useContext(Actor)!;
   const [mode, show] = useState<"offer" | "close" | "cancel">();
   const dismiss = () => show(undefined);
@@ -152,7 +152,7 @@ export function PollCard({ poll }: { poll: Poll }) {
     path: "/" + poll.id + "/vote", method: optionId ? "PUT" : "DELETE", body: optionId ? { optionId } : undefined,
   });
   return <section className="poll-card" aria-busy={save.isPending}>
-    <div className="line"><strong>{slots[poll.mealSlot]} · {jalali(poll.mealDate)}</strong>
+    <div className="line">{heading ?? <strong>{slots[poll.mealSlot]} · {jalali(poll.mealDate)}</strong>}
       <span className="badge">{count(poll.voteCount)} از ۴ رأی</span></div>
     <p>آغازگر {poll.creatorName} · {open ? (tied ? "تساوی" : "باز") :
       (poll.state === "closed" ? "بسته شده توسط " : "لغو شده توسط ") + poll.closerName}</p>

@@ -18,6 +18,35 @@ function observe(page: Page) {
   return reads;
 }
 
+test("message sides and sender labels follow the active profile", async ({ page }) => {
+  for (const [actor, body] of [["2", "شام چی بخوریم؟"], ["4", "عدس پلو 😊"]]) {
+    const response = await page.request.post("/api/messages", {
+      headers: { "X-Actor-Id": actor },
+      data: { body, clientId: randomUUID() },
+    });
+    expect(response.status()).toBe(201);
+  }
+  await open(page, "مامان");
+  const mine = page.locator(".bubble.mine");
+  const incoming = page.locator(".bubble.incoming");
+  await expect(mine.locator(".author")).toContainText("مامان (شما)");
+  await expect(incoming.locator(".author")).toContainText("عرشیا");
+  await expect(incoming.locator(".avatar")).toBeVisible();
+  await expect(mine.locator(".avatar")).toHaveCount(0);
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 740 });
+    const sent = await mine.boundingBox();
+    const received = await incoming.boundingBox();
+    expect(sent!.x + sent!.width / 2).toBeGreaterThan(width / 2);
+    expect(received!.x + received!.width / 2).toBeLessThan(width / 2);
+  }
+  await page.locator("header button").click();
+  await page.getByRole("dialog").getByRole("button", { name: "عرشیا" }).click();
+  await expect(mine.locator(".author")).toContainText("عرشیا (شما)");
+  await expect(mine.locator(".message-text")).toHaveText("عدس پلو 😊");
+  await expect(incoming.locator(".message-text")).toHaveText("شام چی بخوریم؟");
+});
+
 test("two clients, lost response, same UUID, live cadence and sender", async ({ browser, page, baseURL }) => {
   const sender = await browser.newPage({ baseURL, viewport: { width: 360, height: 740 } });
   try {

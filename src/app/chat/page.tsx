@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   useCallback,
   useContext,
   useEffect,
@@ -23,8 +24,10 @@ import { startChat } from "@/lib/client/chat";
 import type { Message } from "@/lib/shared/messages";
 import "./chat.css";
 
-const format = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
-  dateStyle: "short",
+const dayFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+  dateStyle: "long",
+});
+const timeFormat = new Intl.DateTimeFormat("fa-IR", {
   timeStyle: "short",
 });
 
@@ -179,39 +182,43 @@ export default function Chat() {
           {ready && !rows.length && (
             <p className="empty">اولین پیام خانواده را بنویسید.</p>
           )}
-          {rows.map((row) => {
+          {rows.map((row, index) => {
             const user = users.find((member) => member.id === row.userId)!;
             const event = row.kind === "event";
+            const mine = row.userId === actor.id;
+            const sent = new Date(row.createdAt);
+            const day = dayFormat.format(sent);
+            const previous = rows[index - 1];
+            const newDay =
+              !previous || day !== dayFormat.format(new Date(previous.createdAt));
             return (
-              <article
-                key={row.id}
-                data-message={row.id}
-                className={
-                  event
-                    ? "activity"
-                    : row.userId === actor.id
-                      ? "bubble mine"
-                      : "bubble"
-                }
-              >
-                <div className="author">
-                  <Avatar user={user} />
-                  <strong>{user.name}</strong>
-                  <time dateTime={row.createdAt}>
-                    {format.format(new Date(row.createdAt))}
-                  </time>
-                </div>
-                <div className="message-text" dir="auto">
-                  {row.body}
-                </div>
-                {event && (
-                  <ActivityLink
-                    type={row.targetType}
-                    id={row.targetId}
-                    open={select}
-                  />
-                )}
-              </article>
+              <Fragment key={row.id}>
+                {newDay && <div className="chat-day">{day}</div>}
+                <article
+                  data-message={row.id}
+                  className={`${event ? "activity" : "bubble"} ${mine ? "mine" : "incoming"}`}
+                >
+                  {!mine && <Avatar user={user} />}
+                  <div className="author">
+                    <strong>
+                      {user.name}{mine && " (شما)"}
+                    </strong>
+                    <time dateTime={row.createdAt} title={day}>
+                      {timeFormat.format(sent)}
+                    </time>
+                  </div>
+                  <div className="message-text" dir="auto">
+                    {row.body}
+                  </div>
+                  {event && (
+                    <ActivityLink
+                      type={row.targetType}
+                      id={row.targetId}
+                      open={select}
+                    />
+                  )}
+                </article>
+              </Fragment>
             );
           })}
         </div>
@@ -246,7 +253,7 @@ export default function Chat() {
         }}
       >
         <textarea
-          rows={2}
+          rows={1}
           maxLength={2000}
           aria-label="متن پیام"
           placeholder="پیام بنویسید…"

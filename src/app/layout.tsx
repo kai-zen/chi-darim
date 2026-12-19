@@ -1,16 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/vazirmatn";
+import "./vazirmatn.css";
 import "./globals.css";
 import "./meals.css";
 import "./polls.css";
 import FamilyShell from "@/components/family-shell";
+import { appDescription, appName, themeColor } from "./app-info";
 
 export const metadata: Metadata = {
-  title: "چی داریم؟",
-  description: "برنامه‌ریزی غذای خانواده",
-  icons: { icon: "/logo.jpg" },
+  title: appName,
+  applicationName: appName,
+  description: appDescription,
+  appleWebApp: { capable: true, title: appName, statusBarStyle: "default" },
 };
-export const viewport: Viewport = { viewportFit: "cover" };
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor,
+};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

@@ -1,0 +1,384 @@
+.meals.home {
+  margin-top: 12px;
+  gap: 8px;
+}
+
+.home-date,
+.home-shopping > p,
+.shopping-row .amount,
+.bought-row,
+.other-meals a,
+.home-food p {
+  font-size: .92rem;
+  color: var(--muted);
+}
+
+.home-date time,
+.meal-label,
+.meal-meta,
+.home-shopping h2,
+.home-shopping form,
+.shopping-row,
+.shopping-all,
+.active-poll h2,
+.other-polls h2,
+.other-polls summary,
+.other-meals h2,
+.other-meals a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.home-date time {
+  font-weight: 600;
+}
+
+.home-columns,
+.home-food,
+.active-poll,
+.other-polls,
+.today-meal {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+}
+
+.home-columns {
+  gap: 18px;
+}
+
+.home-meals {
+  display: contents;
+}
+
+.today-meal,
+.home-shopping,
+.other-meals,
+.home-food {
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  padding: 16px;
+  box-shadow: 0 3px #efdfc8;
+  background: #fffdfa;
+}
+
+.today-meal {
+  background: #ffebc5;
+  border-color: #efc689;
+  box-shadow: 0 3px #f1cf9d;
+}
+
+.today-meal:has(.meal-heading) {
+  grid-template-rows: 1fr auto;
+}
+
+.meal-heading {
+  display: grid;
+  grid-template-columns: 1fr 40%;
+  align-items: center;
+  gap: 6px;
+}
+
+.meal-art {
+  background: url("/meal-pot.svg") center / contain no-repeat;
+  aspect-ratio: 220 / 166;
+}
+
+.meal-label {
+  color: #85400d;
+  font-weight: 750;
+}
+
+.home h1 {
+  margin-top: 6px;
+  font-size: clamp(1.65rem, 5vw, 2rem);
+  line-height: 1.45;
+}
+
+.meal-meta,
+.meal-heading p {
+  font-size: .9rem;
+  color: #705036;
+}
+
+.meal-meta {
+  flex-wrap: wrap;
+  gap: 3px 6px;
+}
+
+.meal-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 8px;
+}
+
+.home .meal-buttons button,
+.home .quick button {
+  padding: 10px 4px;
+  border-radius: 14px;
+  font-size: .95rem;
+  min-height: 48px;
+}
+
+.home .meal-buttons .button:hover {
+  background: #872e04;
+}
+
+.home .start-poll,
+.home .quick button {
+  color: #893609;
+  border: 1px solid #e6bb86;
+  background: #fffbf3;
+}
+
+.home .start-poll:hover,
+.home .quick button:hover {
+  background: #fff2de;
+}
+
+.today-meal > .poll-card {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+.today-meal .poll-card > .line .badge {
+  background: #fffaf0;
+  font-weight: 700;
+}
+
+.home .poll-choice:hover {
+  border-color: var(--accent);
+}
+
+.home .poll-actions .button {
+  background: #ffffff9e;
+  margin-top: 6px;
+}
+
+.other-polls summary {
+  cursor: pointer;
+  min-height: 44px;
+  justify-content: space-between;
+  font-weight: 700;
+  border-bottom: 1px solid var(--line);
+}
+
+.other-polls details[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.home-shopping {
+  --green: #34603e;
+  border-color: #ccd9ba;
+  box-shadow: 0 3px #dae4ca;
+  padding-bottom: 6px;
+}
+
+.home-shopping h2,
+.home-shopping .badge,
+.home-shopping .shopping-all,
+.home-shopping .bought-row button {
+  color: var(--green);
+}
+
+.home-shopping .badge {
+  background: #e7f2db;
+  font-weight: 650;
+}
+
+.home-shopping form {
+  margin: 14px 0 6px;
+}
+
+.home-shopping form input {
+  flex: 1;
+  min-width: 0;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #c1ceb7;
+  padding: 9px 12px;
+  min-height: 46px;
+}
+
+.home .home-shopping form button {
+  background: var(--green);
+  padding: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+}
+
+.home-shopping form button:hover {
+  background: #25462e;
+}
+
+.shopping-row {
+  min-height: 46px;
+  cursor: pointer;
+  gap: 12px;
+  padding-block: 6px;
+}
+
+.shopping-row + .shopping-row,
+.shopping-all {
+  border-top: 1px solid #e2e8da;
+}
+
+.shopping-row input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+
+.shopping-row small {
+  color: var(--muted);
+}
+
+.shopping-row .amount {
+  margin-inline-start: auto;
+  max-width: 44%;
+}
+
+.bought-row button {
+  flex: none;
+}
+
+.home-shopping > p:not([role]) {
+  padding-block: 12px;
+  text-align: center;
+}
+
+.shopping-all {
+  justify-content: center;
+  margin-top: 6px;
+  font-weight: 750;
+  font-size: .94rem;
+}
+
+.shopping-all:hover,
+.home-date a:hover,
+.home-food .text-action:hover {
+  text-decoration: underline;
+}
+
+.other-polls,
+.other-meals {
+  order: 1;
+}
+
+.home-food {
+  order: 2;
+}
+
+.other-meals a {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.other-meals strong {
+  display: block;
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.other-meals [data-state] {
+  margin-inline-start: auto;
+  flex: none;
+  font-size: .85rem;
+}
+
+.other-meals [data-state="eaten"] {
+  color: #34603e;
+}
+
+.home-food {
+  padding-block: 8px 14px;
+  gap: 8px;
+}
+
+.home .quick button {
+  min-height: 44px;
+  font-size: .92rem;
+}
+
+.home-food .empty,
+.home-food article {
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  border: 0;
+  padding: 10px 0 0;
+  gap: 2px;
+}
+
+.home-food .empty {
+  padding: 8px 0;
+  font-size: .94rem;
+}
+
+.home-food article {
+  border-top: 1px solid var(--line);
+}
+
+.home-food article h2 {
+  font-size: 1.04rem;
+}
+
+.home-food .entries {
+  gap: 10px 24px;
+}
+
+@media (min-width: 700px) {
+  .home-columns:has(.home-shopping) {
+    grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .home-meals {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .today-meal {
+    padding: 20px;
+    min-height: 218px;
+  }
+
+  .home-meals:not(:has(.other-meals, .poll-card)) {
+    align-content: stretch;
+    min-height: min-content;
+    max-height: 360px;
+  }
+
+  .home-shopping {
+    align-self: start;
+    padding: 20px 20px 8px;
+  }
+
+  .home-food {
+    grid-column: 1 / -1;
+    padding: 12px 20px 18px;
+  }
+
+  .home-meals:has(.other-meals, .poll-card) {
+    grid-row: span 2;
+  }
+
+  .home-meals:has(.other-meals, .poll-card) ~ .home-food {
+    grid-column: 2;
+  }
+
+  .home-meals:has(.other-meals, .poll-card) ~ .home-food .entries {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

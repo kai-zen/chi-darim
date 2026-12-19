@@ -29,6 +29,7 @@
   display: grid;
   place-items: center;
   min-width: 44px;
+  margin-top: 0;
   background: #ffe4ba;
   border-radius: 14px;
   color: var(--accent);

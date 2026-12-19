@@ -9,7 +9,7 @@ test("family screens fit phone and desktop widths", async ({ page }) => {
     for (const [width,height] of [[360,740],[390,844],[430,932],[1280,900]]) {
       await page.setViewportSize({width,height});
       if (name === "chat") {
-        await expect(page.locator(".mine")).toBeInViewport({ratio: 1});
+        await expect(page.locator(".bubble.mine")).toBeInViewport({ratio: 1});
         const composer = await page.locator(".composer").boundingBox();
         const nav = await page.locator("nav").boundingBox();
         expect(composer!.y + composer!.height).toBeLessThanOrEqual(width < 700 ? nav!.y : height);

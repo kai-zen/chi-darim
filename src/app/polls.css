@@ -1,14 +1,9 @@
-.poll-card,
-.today-meal {
+.poll-card {
   display: grid;
   min-width: 0;
-  gap: 10px;
-  padding: 16px;
   border: 1px solid var(--line);
   background: #fffdfa;
   border-radius: 20px;
-}
-.poll-card {
   padding: 12px;
   gap: 7px;
   box-shadow: 0 3px #f1e0c9;
@@ -66,66 +61,6 @@ button.poll-choice[aria-pressed="true"] {
 }
 .poll-choice small {
   color: var(--muted);
-}
-.today-meal {
-  align-content: start;
-  padding: 12px;
-}
-.today-meal small {
-  color: var(--muted);
-}
-.today-meal b,
-.history-link {
-  color: var(--accent);
-}
-.today .today-meal {
-  gap: 5px;
-  background: #ffedc5;
-  border-color: #f0cd8b;
-  box-shadow: 0 3px #efcf97;
-}
-.today .today-meal:last-child {
-  background: #f0ebfb;
-  border-color: #dcd1f0;
-  box-shadow: 0 3px #ddd1ef;
-}
-.today strong {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: #86400e;
-  font-size: 0.94rem;
-}
-.today strong svg:last-child {
-  margin-inline-start: auto;
-}
-.today .today-meal:last-child strong,
-.today .today-meal:last-child .schedule-link {
-  color: #5b4083;
-}
-.today .today-meal b:not(.schedule-link) {
-  font-size: 1.1rem;
-  color: var(--ink);
-}
-.today .schedule-link {
-  font-size: 0.92rem;
-  margin-block: 6px;
-}
-.today-meal[data-state="eaten"] span {
-  color: #315a39;
-  font-weight: 750;
-}
-.today-meal[data-state="cancelled"] b {
-  text-decoration: line-through;
-}
-.today-meal small {
-  font-size: 0.84rem;
-}
-.history-link {
-  font-size: 0.94rem;
-  font-weight: 650;
-  display: flex;
-  align-items: center;
 }
 .meals footer {
   flex-wrap: wrap;
