@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useState, useSyncExternalStore, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -16,6 +16,7 @@ const routes = [
 ] as const;
 const avatars: Record<string, string> = { father: "👨🏻‍🍳", mother: "👩🏻", son: "🧑🏻‍💻", brother: "👦🏻" };
 const key = "chi-darim:user-id:v1";
+export const Actor = createContext<Profile | null>(null);
 
 function subscribe(update: () => void) {
   window.addEventListener("storage", update);
@@ -89,7 +90,7 @@ function Identity({ children }: { children: ReactNode }) {
     </nav>
     <main>
       {profiles.isError && <p role="alert">اتصال برقرار نیست</p>}
-      <QueryScope>{children}</QueryScope>
+      <Actor value={active}><QueryScope>{children}</QueryScope></Actor>
     </main>
     {switching && <Dialog dismiss={() => setSwitching(false)}>{picker}</Dialog>}
   </div>;
