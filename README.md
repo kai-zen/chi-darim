@@ -2,6 +2,23 @@
 
 A Persian family meal planner built with Next.js and SQLite.
 
+## Run with Docker Compose
+
+Docker builds and runs the app on Node.js 22 Alpine. From the project root, run the following with Docker Compose v2 and Linux containers.
+
+```bash
+docker compose up --build -d
+docker compose ps
+```
+
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The health check calls [`/api/users`](http://127.0.0.1:3000/api/users), which should return four profiles. Use `docker compose logs -f app` to troubleshoot startup.
+
+The app has no login, so Compose publishes the port only on localhost. For phone access, use a reverse proxy on the host that serves HTTPS on your private network. To change the host port or family time zone, set `PORT` (default `3000`) or `FAMILY_TIME_ZONE` (default `Asia/Tehran`) in a root `.env` file and rerun `docker compose up -d`.
+
+The container applies pending migrations before each start. The first run creates a fresh database at `/var/lib/chi-darim/family.sqlite` in the `family-data` volume. The image excludes `.env.local` and your development database. Keep one app instance per database.
+
+Use `docker compose down` to stop the app and keep its data. **Adding `-v` deletes the database volume.** To update the app, rerun `docker compose up --build -d`.
+
 ## Getting Started
 
 For a fresh local checkout, use Node.js 24 and run these commands from the project root in PowerShell.
