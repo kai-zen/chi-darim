@@ -5,12 +5,12 @@ import { addDays } from "@/lib/shared/date";
 
 type Write = { method: "POST" | "PUT" | "PATCH" | "DELETE"; actorId: number; body?: unknown };
 
-async function request<T>(path: `/api/${string}`, write?: Write) {
+async function request<T>(path: `/api/${string}`, write?: Write, signal?: AbortSignal) {
   const response = await fetch(path, write ? {
     method: write.method,
     headers: { "Content-Type": "application/json", "X-Actor-Id": String(write.actorId) },
     body: JSON.stringify(write.body),
-  } : { cache: "no-store" });
+  } : { cache: "no-store", signal });
   const result: ApiResult<T> = await response.json();
   if ("error" in result) throw Object.assign(new Error(result.error.message), { code: result.error.code });
   if (!response.ok) throw new Error("درخواست انجام نشد.");
@@ -21,8 +21,8 @@ export async function api<T>(path: `/api/${string}`, write?: Write): Promise<T> 
   return (await request<T>(path, write)).result.data;
 }
 
-export async function apiPage<T>(path: `/api/${string}`): Promise<Page<T>> {
-  return (await request<T[]>(path)).result as Page<T>;
+export async function apiPage<T>(path: `/api/${string}`, signal?: AbortSignal): Promise<Page<T>> {
+  return (await request<T[]>(path, undefined, signal)).result as Page<T>;
 }
 
 export async function planWeek(from: string | null) {

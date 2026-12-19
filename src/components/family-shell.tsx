@@ -17,6 +17,7 @@ const routes = [
 const avatars: Record<string, string> = { father: "👨🏻‍🍳", mother: "👩🏻", son: "🧑🏻‍💻", brother: "👦🏻" };
 const key = "chi-darim:user-id:v1";
 export const Actor = createContext<Profile | null>(null);
+export const Family = createContext<Profile[]>([]);
 
 function subscribe(update: () => void) {
   window.addEventListener("storage", update);
@@ -32,7 +33,7 @@ function Logo({ size }: { size: number }) {
   return <Image className="logo" src="/logo.jpg" alt="چی داریم؟" width={size} height={size} unoptimized />;
 }
 
-function Avatar({ user }: { user: Profile }) {
+export function Avatar({ user }: { user: Profile }) {
   return <span aria-hidden className="avatar" data-role={user.role}>{avatars[user.avatarKey] ?? user.name[0]}</span>;
 }
 
@@ -90,7 +91,7 @@ function Identity({ children }: { children: ReactNode }) {
     </nav>
     <main>
       {profiles.isError && <p role="alert">اتصال برقرار نیست</p>}
-      <Actor value={active}><QueryScope>{children}</QueryScope></Actor>
+      <Family value={users}><Actor value={active}><QueryScope>{children}</QueryScope></Actor></Family>
     </main>
     {switching && <Dialog dismiss={() => setSwitching(false)}>{picker}</Dialog>}
   </div>;
