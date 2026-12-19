@@ -1,5 +1,7 @@
 import type { ApiResult } from "@/lib/shared/contracts";
 import type { Page } from "@/lib/shared/meals";
+import type { PlanEntry } from "@/lib/shared/plan";
+import { addDays } from "@/lib/shared/date";
 
 type Write = { method: "POST" | "PUT" | "PATCH" | "DELETE"; actorId: number; body?: unknown };
 
@@ -12,13 +14,21 @@ async function request<T>(path: `/api/${string}`, write?: Write) {
   const result: ApiResult<T> = await response.json();
   if ("error" in result) throw Object.assign(new Error(result.error.message), { code: result.error.code });
   if (!response.ok) throw new Error("درخواست انجام نشد.");
-  return result;
+  return { result, headers: response.headers };
 }
 
 export async function api<T>(path: `/api/${string}`, write?: Write): Promise<T> {
-  return (await request<T>(path, write)).data;
+  return (await request<T>(path, write)).result.data;
 }
 
 export async function apiPage<T>(path: `/api/${string}`): Promise<Page<T>> {
-  return await request<T[]>(path) as Page<T>;
+  return (await request<T[]>(path)).result as Page<T>;
+}
+
+export async function planWeek(from: string | null) {
+  const { result, headers } = await request<PlanEntry[]>(from ?
+    `/api/plan?from=${from}&to=${addDays(from, 6)}` : "/api/plan");
+  const today = headers.get("X-Family-Date");
+  if (!today) throw new Error("تاریخ خانواده دریافت نشد.");
+  return { entries: result.data, today };
 }

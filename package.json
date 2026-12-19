@@ -9,7 +9,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "migrate": "node --conditions=react-server --import tsx --env-file-if-exists=.env.local scripts/migrate.ts",
-    "test": "node --conditions=react-server --import tsx --test tests/foundation.test.ts tests/meals.test.ts",
+    "test": "node --conditions=react-server --import tsx --test tests/foundation.test.ts tests/meals.test.ts tests/plan.test.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

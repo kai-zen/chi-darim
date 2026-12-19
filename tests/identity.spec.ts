@@ -6,7 +6,7 @@ import { once } from "node:events";
 const test = base.extend({
   page: async ({ page, baseURL }, runTest, info) => {
     const url = new URL(baseURL!);
-    const env = { ...process.env, DATABASE_PATH: info.outputPath("family.sqlite") };
+    const env = { ...process.env, DATABASE_PATH: info.outputPath("family.sqlite"), FAMILY_TIME_ZONE: "Asia/Tehran" };
     execFileSync(process.execPath, ["--conditions=react-server", "--import", "tsx", "scripts/migrate.ts"], { env });
     const server = spawn(process.execPath, [
       require.resolve("next/dist/bin/next"), "start", "-H", url.hostname, "-p", url.port,
@@ -114,4 +114,61 @@ test("family members share catalog and suggestions at 360px", async ({ page }) =
   await submit("تأیید پس گرفتن");
   await expect(page.locator("article")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+});
+
+test.describe("weekly plan", () => {
+  test.use({ timezoneId: "America/Los_Angeles" });
+  test("family dates, two actors, assignment, replacement and state changes at 360px", async ({ page }) => {
+    const button = (name: string) => page.getByRole("button", { name, exact: true });
+    const click = (name: string) => button(name).click({ timeout: 4000 });
+    const dialog = page.getByRole("dialog");
+    const lunch = page.locator(".meal-slot").first();
+    const submit = async (label: string) => {
+      await click(label);
+      await expect(dialog).toBeHidden();
+    };
+    await page.goto("/plan");
+    await click("بابا");
+    await expect(page.locator(".day")).toHaveCount(7);
+    await expect(page.locator(".meal-slot")).toHaveCount(14);
+    await expect(page.locator(".day h2").first()).toContainText("شنبه");
+    await expect(page.locator(".day h2").last()).toContainText("جمعه");
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tehran" }).format(new Date());
+    await expect(page.locator('.day[aria-current="date"] time')).toHaveAttribute("datetime", today);
+    await click("هفته بعد");
+    await expect(page.locator(".day")).toHaveCount(7);
+    await expect(page.locator('.day[aria-current="date"]')).toHaveCount(0);
+    await click("این هفته");
+    await expect(page.locator('.day[aria-current="date"]')).toHaveCount(1);
+    await lunch.click();
+    await click("پیشنهاد جدید");
+    await dialog.getByLabel("عنوان پیشنهاد").fill("عدس پلو");
+    await click("ثبت پیشنهاد");
+    await dialog.getByText("عدس پلو").click();
+    await submit("ثبت در برنامه");
+    await expect(lunch).toContainText("ثبت بابا");
+    await page.locator("header button").click();
+    await click("مامان");
+    await lunch.click();
+    await click("تغییر غذا");
+    await click("پیشنهاد جدید");
+    await dialog.getByLabel("عنوان پیشنهاد").fill("ماکارونی");
+    await click("ثبت پیشنهاد");
+    await dialog.getByText("ماکارونی").click();
+    await expect(lunch).toContainText("عدس پلو");
+    await submit("تأیید جایگزینی");
+    await page.reload();
+    await expect(lunch).toContainText("ماکارونی");
+    await expect(lunch).toContainText("ثبت بابا · آخرین تغییر مامان");
+    await lunch.click();
+    await submit("خورده شد");
+    await lunch.click();
+    await expect(button("تغییر غذا")).toHaveCount(0);
+    await submit("بازگرداندن به برنامه");
+    await lunch.click();
+    await click("لغو وعده");
+    await submit("تأیید لغو");
+    await expect(lunch).toContainText("لغو شده");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  });
 });

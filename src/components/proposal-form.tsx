@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { kinds, type Item, type Kind } from "@/lib/shared/meals";
 import { Button } from "./ui";
+import { jalali } from "@/lib/shared/date";
+import { slots, type Slot } from "@/lib/shared/plan";
 import { Editor, MapField, optional, Results, useList, type Actions } from "./meal-ui";
 
 function Picker({ home, choose }: { home: boolean; choose: (item: Item) => void }) {
@@ -17,12 +19,14 @@ function Picker({ home, choose }: { home: boolean; choose: (item: Item) => void 
   </div>;
 }
 
-export function ProposalForm({ initial, item, ...actions }: Actions & { initial: Kind; item?: Item }) {
+export function ProposalForm({ initial, item, meal, ...actions }: Actions & {
+  initial: Kind; item?: Item; meal?: { date: string; slot: Slot };
+}) {
   const [kind, setKind] = useState(initial);
   const [selected, select] = useState(item);
   const [title, setTitle] = useState(item?.name ?? "");
   const [search, setSearch] = useState(false);
-  const [date, setDate] = useState("");
+  const [date, setDate] = useState(meal?.date ?? "");
   const home = kind === "home";
   function choose(entry?: Item) {
     select(entry);
@@ -34,7 +38,7 @@ export function ProposalForm({ initial, item, ...actions }: Actions & { initial:
     fields={form => ({
       kind, title, [home ? "foodId" : "restaurantId"]: selected?.id,
       note: optional(form,"note"), locationUrl: optional(form,"locationUrl"),
-      proposedDate: date || null, proposedSlot: optional(form,"slot"), proposedTime: optional(form,"time"),
+      proposedDate: date || null, proposedSlot: meal?.slot ?? optional(form,"slot"), proposedTime: optional(form,"time"),
     })}>
     <div className="tabs">
       {(Object.keys(kinds) as Kind[]).map(value => <Button key={value} aria-pressed={kind === value}
@@ -51,12 +55,12 @@ export function ProposalForm({ initial, item, ...actions }: Actions & { initial:
         placeholder={home ? "مثلاً لوبیاپلو" : "نام غذا یا رستوران"} />
     </label>
     {!home && <MapField key={selected?.id} url={selected?.locationUrl} />}
-    <label>تاریخ پیشنهادی (اختیاری)
+    {meal ? <strong>{slots[meal.slot]} · {jalali(date)}</strong> : <label>تاریخ پیشنهادی (اختیاری)
       <input type="date" dir="ltr" value={date} onChange={event => setDate(event.target.value)} />
-    </label>
+    </label>}
     {date && <div className="pair">
-      <label>وعده<select name="slot" required defaultValue=""><option value="">انتخاب کنید</option>
-        <option value="lunch">ناهار</option><option value="dinner">شام</option></select></label>
+      {!meal && <label>وعده<select name="slot" required defaultValue=""><option value="">انتخاب کنید</option>
+        <option value="lunch">ناهار</option><option value="dinner">شام</option></select></label>}
       <label>ساعت (اختیاری)<input type="time" name="time" dir="ltr" /></label>
     </div>}
     <label>یادداشت (اختیاری)<textarea name="note" maxLength={500} rows={2} /></label>

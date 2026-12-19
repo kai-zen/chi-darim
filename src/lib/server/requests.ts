@@ -18,7 +18,7 @@ export function page<T extends { id: number }>(rows: T[], limit: number): Page<T
   return { data, page: { hasMore: rows.length > limit, nextCursor: data.at(-1)?.id ?? null } };
 }
 
-function failure(error: unknown) {
+export function failure(error: unknown) {
   if (error instanceof z.ZodError) {
     return errorResponse(new ApiError(400, "INVALID_INPUT", "اطلاعات واردشده را بررسی کنید."));
   }
@@ -33,7 +33,7 @@ export function listRoute(list: (query: unknown) => Page<{ id: number }>) {
   };
 }
 
-async function body(request: Request) {
+export async function body(request: Request) {
   try { return await request.json(); }
   catch { throw new ApiError(400, "INVALID_JSON", "درخواست نامعتبر است."); }
 }

@@ -1,8 +1,8 @@
 import "server-only";
 import { database } from "./db";
 
-export function activity(actor: number, target: "food" | "restaurant" | "proposal",
-  id: number, action: "created" | "updated" | "withdrawn" | "archived", detail: string) {
+export function activity(actor: number, target: "food" | "restaurant" | "proposal" | "plan",
+  id: number, action: "created" | "updated" | "withdrawn" | "archived" | "changed" | "state_changed", detail: string) {
   const db = database();
   if (!db.inTransaction) throw new Error("Activity must share the mutation transaction");
   const name = db.prepare("SELECT name FROM users WHERE id=?").pluck().get(actor);

@@ -6,17 +6,13 @@ import { Button } from "@/components/ui";
 import { Editor, MapLink, Results, useFeedback, useList } from "@/components/meal-ui";
 import { ProposalForm } from "@/components/proposal-form";
 import { kinds, type Kind, type Proposal } from "@/lib/shared/meals";
+import { jalali } from "@/lib/shared/date";
 
 const icons = { home: "🏠", out: "🍽️", delivery: "🛵" };
-const calendar = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { dateStyle: "long", timeZone: "UTC" });
 
 function when(p: Proposal) {
   if (!p.proposedDate) return null;
-  const [year, month, day] = p.proposedDate.split("-").map(Number);
-  // Use UTC for both construction and formatting so the civil date never shifts.
-  const civil = new Date(0);
-  civil.setUTCFullYear(year, month - 1, day);
-  const date = calendar.format(civil);
+  const date = jalali(p.proposedDate);
   return <p>{p.proposedSlot === "lunch" ? "ناهار" : "شام"} · {date}
     {p.proposedTime && <bdi> · {p.proposedTime.replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)])}</bdi>}</p>;
 }
