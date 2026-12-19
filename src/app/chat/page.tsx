@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -12,7 +13,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import { ArrowDown, Send } from "lucide-react";
-import { Actor, Avatar, Family } from "@/components/family-shell";
+import { Actor, Avatar, Family, SwitchingProfile } from "@/components/family-shell";
 import {
   ActivityDialog,
   ActivityLink,
@@ -21,6 +22,7 @@ import {
 import { Button } from "@/components/ui";
 import { api } from "@/lib/client/api";
 import { startChat } from "@/lib/client/chat";
+import { useChatRead } from "@/lib/client/unread";
 import type { Message } from "@/lib/shared/messages";
 import "./chat.css";
 
@@ -47,6 +49,7 @@ function uuid() {
 export default function Chat() {
   const actor = useContext(Actor)!;
   const users = useContext(Family);
+  const switching = useContext(SwitchingProfile);
   const client = useQueryClient();
   const pathname = usePathname();
   const [rows, setRows] = useState<Message[]>([]);
@@ -61,8 +64,11 @@ export default function Chat() {
   const feed = useRef<ReturnType<typeof startChat> | null>(null);
   const log = useRef<HTMLDivElement>(null);
   const messages = useRef(new Map<number, Message>());
-  const following = useRef(true);
+  const [following, setFollowing] = useState(true);
+  const [throughId, setThroughId] = useState(0);
   const anchor = useRef<{ node: HTMLElement; top: number } | null>(null);
+
+  useChatRead(actor.id, throughId, pathname === "/chat" && following && !selected && !switching);
 
   const receive = useCallback((page: Message[], older: boolean) => {
     const index = messages.current;
@@ -75,18 +81,26 @@ export default function Chat() {
           node: first,
           top: first.getBoundingClientRect().top,
         };
-    } else if (!following.current) setUnseen(true);
+    }
     for (const row of fresh) index.set(row.id, row);
     setRows([...index.values()].sort((a, b) => a.id - b.id));
   }, []);
 
+  const receivePage = useEffectEvent((page: Message[], older: boolean) => {
+    receive(page, older);
+    setReady(true);
+    // A send response can skip incoming messages still waiting in the feed.
+    // Only advance through pages retrieved in order by the reader.
+    if (!older && page.length) {
+      setThroughId(page[page.length - 1].id);
+      if (!following && page.some(row => row.userId !== actor.id)) setUnseen(true);
+    }
+  });
+
   useEffect(() => {
     if (pathname !== "/chat") return;
     const reader = startChat(client, {
-      receive(page, older) {
-        receive(page, older);
-        setReady(true);
-      },
+      receive: receivePage,
       history: setHistory,
       loading: setBusy,
       failure: setFailed,
@@ -96,19 +110,19 @@ export default function Chat() {
       reader.stop();
       feed.current = null;
     };
-  }, [client, pathname, receive]);
+  }, [client, pathname]);
 
   useLayoutEffect(() => {
     const list = log.current;
     if (!list) return;
     // Keep the latest message in view on resize unless someone is reading history.
     const observer = new ResizeObserver(() => {
-      if (following.current && !anchor.current)
+      if (following && !anchor.current)
         list.scrollTop = list.scrollHeight;
     });
     observer.observe(list);
     return () => observer.disconnect();
-  }, []);
+  }, [following]);
 
   useLayoutEffect(() => {
     const list = log.current;
@@ -117,8 +131,8 @@ export default function Chat() {
       const { node, top } = anchor.current;
       list.scrollTop += node.getBoundingClientRect().top - top;
       anchor.current = null;
-    } else if (following.current) list.scrollTop = list.scrollHeight;
-  }, [rows, history]);
+    } else if (following) list.scrollTop = list.scrollHeight;
+  }, [rows, history, following]);
 
   const send = useMutation({
     mutationFn: (body: { body: string; clientId: string }) =>
@@ -160,9 +174,9 @@ export default function Chat() {
           tabIndex={0}
           onScroll={(event) => {
             const el = event.currentTarget;
-            following.current =
-              el.scrollHeight - el.scrollTop - el.clientHeight < 36;
-            if (following.current) setUnseen(false);
+            const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 4;
+            setFollowing(atBottom);
+            if (atBottom) setUnseen(false);
           }}
         >
           {history && (
@@ -227,7 +241,7 @@ export default function Chat() {
             className="jump"
             onClick={() => {
               if (log.current) log.current.scrollTop = log.current.scrollHeight;
-              following.current = true;
+              setFollowing(true);
               setUnseen(false);
             }}
           >

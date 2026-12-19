@@ -49,7 +49,7 @@ test("migration survives restart, users route and actor validation use real SQLi
   const reopened = connect();
   try {
     assert.equal(reopened.prepare("SELECT name FROM users WHERE id=1").pluck().get(), "persistent");
-    assert.equal(reopened.prepare("SELECT count(*) FROM schema_migrations").pluck().get(), 2);
+    assert.equal(reopened.prepare("SELECT count(*) FROM schema_migrations").pluck().get(), 3);
   } finally { reopened.close(); }
 });
 

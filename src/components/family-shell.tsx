@@ -25,15 +25,16 @@ import {
   Sparkles,
 } from "lucide-react";
 import { api } from "@/lib/client/api";
+import { useUnreadCount } from "@/lib/client/unread";
 import type { Profile } from "@/lib/shared/contracts";
 import { Button, Card, Dialog } from "./ui";
 
 const routes = [
   ["/", "خانه", House],
+  ["/chat", "گپ", MessagesSquare],
+  ["/shopping", "خرید", ShoppingBasket],
   ["/plan", "برنامه", CalendarDays],
   ["/bank", "بانک غذا", BookOpen],
-  ["/shopping", "خرید", ShoppingBasket],
-  ["/chat", "گپ", MessagesSquare],
 ] as const;
 const avatars: Record<string, string> = {
   father: "👨🏻‍🍳",
@@ -44,6 +45,7 @@ const avatars: Record<string, string> = {
 const key = "chi-darim:user-id:v1";
 export const Actor = createContext<Profile | null>(null);
 export const Family = createContext<Profile[]>([]);
+export const SwitchingProfile = createContext(false);
 
 function subscribe(update: () => void) {
   window.addEventListener("storage", update);
@@ -79,8 +81,35 @@ export function Avatar({ user }: { user: Profile }) {
   );
 }
 
-function Identity({ children }: { children: ReactNode }) {
+function Navigation({ actorId }: { actorId: number }) {
   const pathname = usePathname();
+  const count = useUnreadCount(actorId, pathname !== "/chat");
+  const unread = count ? count.toLocaleString("fa-IR") : null;
+  return (
+    <nav aria-label="منوی اصلی">
+      {routes.map(([path, title, Icon]) => (
+        <Link
+          key={path}
+          href={path}
+          aria-current={path === pathname ? "page" : undefined}
+          aria-label={path === "/chat" && unread ? `${title}، ${unread} پیام خوانده‌نشده` : undefined}
+        >
+          <span className="nav-icon" aria-hidden>
+            <Icon size={22} />
+            {path === "/chat" && unread && (
+              <span className="unread-badge" dir="ltr">
+                {count! > 99 ? "۹۹+" : unread}
+              </span>
+            )}
+          </span>
+          {title}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+function Identity({ children }: { children: ReactNode }) {
   const id = useSyncExternalStore(subscribe, storedId, () => undefined);
   const [switching, setSwitching] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -168,26 +197,17 @@ function Identity({ children }: { children: ReactNode }) {
           <ArrowLeftRight size={16} />
         </Button>
       </header>
-      <nav aria-label="منوی اصلی">
-        {routes.map(([path, title, Icon]) => (
-          <Link
-            key={path}
-            href={path}
-            aria-current={path === pathname ? "page" : undefined}
-          >
-            <Icon size={22} aria-hidden />
-            {title}
-          </Link>
-        ))}
-      </nav>
-      <main>
-        {profiles.isError && <p role="alert">اتصال برقرار نیست</p>}
-        <Family value={users}>
-          <Actor value={active}>
-            <QueryScope>{children}</QueryScope>
-          </Actor>
-        </Family>
-      </main>
+      <QueryScope>
+        <Navigation actorId={active.id} />
+        <main>
+          {profiles.isError && <p role="alert">اتصال برقرار نیست</p>}
+          <Family value={users}>
+            <Actor value={active}>
+              <SwitchingProfile value={switching}>{children}</SwitchingProfile>
+            </Actor>
+          </Family>
+        </main>
+      </QueryScope>
       {switching && (
         <Dialog dismiss={() => setSwitching(false)}>{picker}</Dialog>
       )}

@@ -6,6 +6,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { GET, POST } from "../src/app/api/messages/route";
+import { GET as unread, PUT as read } from "../src/app/api/messages/unread/route";
 import { database } from "../src/lib/server/db";
 import { addItem } from "../src/lib/server/shopping";
 import type { Message } from "../src/lib/shared/messages";
@@ -65,6 +66,31 @@ test("family message stream", async t => {
     assert.equal(stream[2].userId,1);
     assert.equal(stream[2].eventType,"shopping.added");
     assert.match(stream[2].body,/بابا.*نان/);
+  });
+
+  await t.test("unread counts exclude own text and activity, and reads only advance for one profile", async () => {
+    async function count(actor: number, throughId?: number, status = 200) {
+      const request = new Request(url + "/unread", {
+        method: throughId === undefined ? "GET" : "PUT",
+        headers: { "X-Actor-Id": String(actor) },
+        body: throughId === undefined ? undefined : JSON.stringify({ throughId }),
+      });
+      const response = throughId === undefined ? unread(request) : await read(request);
+      assert.equal(response.status, status);
+      if (throughId === undefined) assert.equal(response.headers.get("cache-control"), "no-store");
+      return (await response.json()).data;
+    }
+    await count(5, undefined, 400);
+    await count(0, 1, 400);
+    for (const id of [-1, 0, 1.5, 4]) await count(3, id, 400);
+    assert.equal(await count(2), 1);
+    assert.equal(await count(3), 2);
+    assert.equal(await count(3, 1), 1);
+    assert.equal(await count(3, 3), 0);
+    assert.equal(await count(3, 1), 0);
+    assert.equal(await count(3), 0);
+    assert.equal(await count(4), 1);
+    assert.equal(await count(1), 2);
   });
 
   await t.test("latest 30, backward pages and forward catch-up span the same ordered IDs", async () => {

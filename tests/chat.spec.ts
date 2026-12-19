@@ -18,6 +18,40 @@ function observe(page: Page) {
   return reads;
 }
 
+test("the second tab shows live unread text per profile and remembers reads", async ({ page }) => {
+  async function send(actor: string) {
+    const response = await page.request.post("/api/messages", {
+      headers: { "X-Actor-Id": actor },
+      data: { body: "سلام", clientId: randomUUID() },
+    });
+    expect(response.status()).toBe(201);
+  }
+  await send("2");
+  await send("4");
+  await page.goto("/");
+  await page.getByRole("button", { name: "مامان" }).click();
+  const chat = page.locator('nav a[href="/chat"]');
+  const badge = chat.locator(".unread-badge");
+  await expect(badge).toHaveText("۱");
+  expect(await page.locator("nav a").evaluateAll(links => links.map(link => link.getAttribute("href"))))
+    .toEqual(["/", "/chat", "/shopping", "/plan", "/bank"]);
+  await send("4");
+  await expect(badge).toHaveText("۲", { timeout: 8000 });
+  await expect(chat).toHaveAccessibleName("گپ، ۲ پیام خوانده‌نشده");
+  await chat.click();
+  await expect(page.locator(".bubble")).toHaveCount(3);
+  await expect(badge).toHaveCount(0);
+  await page.locator('nav a[href="/shopping"]').click();
+  await expect(page).toHaveURL(/\/shopping$/);
+  const refreshed = page.waitForResponse(r => r.url().endsWith("/api/messages/unread") && r.request().method() === "GET");
+  await page.reload();
+  expect(await (await refreshed).json()).toEqual({ data: 0 });
+  await expect(badge).toHaveCount(0);
+  await page.locator("header button").click();
+  await page.getByRole("dialog").getByRole("button", { name: "عرشیا" }).click();
+  await expect(badge).toHaveText("۱");
+});
+
 test("message sides and sender labels follow the active profile", async ({ page }) => {
   for (const [actor, body] of [["2", "شام چی بخوریم؟"], ["4", "عدس پلو 😊"]]) {
     const response = await page.request.post("/api/messages", {
@@ -143,7 +177,11 @@ test("older scroll anchor, incoming indicator, activity and cursor drain across 
   expect(reads[3].at-focus).toBeLessThan(1000);
   expect(reads[5].at-reads[3].at).toBeLessThan(2000);
   expect(await log.evaluate(el => el.scrollTop)).toBe(readingPosition);
+  const badge = page.locator("nav .unread-badge");
+  await expect(badge).toHaveText("۹۹+", { timeout: 7500 });
+  await expect(page.locator('nav a[href="/chat"]')).toHaveAccessibleName("گپ، ۲۰۴ پیام خوانده‌نشده");
   await page.getByText("پیام جدید").click();
+  await expect(badge).toHaveCount(0);
   await expect(page.getByText("پیام جدید")).toHaveCount(0);
   expect(await log.evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight)).toBeLessThan(2);
 });

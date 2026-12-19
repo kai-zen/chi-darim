@@ -14,6 +14,29 @@ const text = z.strictObject({
   body: z.string().trim().min(1).max(2000),
   clientId: z.uuid().toLowerCase(),
 });
+const position = z.strictObject({ throughId: z.int().positive() });
+
+export function unreadCount(actor: number) {
+  return database().prepare<[number, number], number>(`
+    SELECT count(*) FROM messages
+    WHERE kind = 'text' AND user_id <> ?
+      AND id > (SELECT last_read_message_id FROM users WHERE id = ?)
+  `).pluck().get(actor, actor)!;
+}
+
+export function markRead(actor: number, input: unknown) {
+  const { throughId } = position.parse(input);
+  const db = database();
+  return db.transaction(() => {
+    if (!db.prepare("SELECT 1 FROM messages WHERE id = ?").get(throughId)) {
+      throw new ApiError(400, "INVALID_MESSAGE", "پیام معتبر نیست.");
+    }
+    // A delayed request from another device must never move the position back.
+    db.prepare(`UPDATE users SET last_read_message_id = ?
+      WHERE id = ? AND last_read_message_id < ?`).run(throughId, actor, throughId);
+    return unreadCount(actor);
+  }).immediate();
+}
 
 const select = `SELECT id,user_id AS userId,kind,body,created_at AS createdAt,client_id AS clientId,
   event_type AS eventType,target_type AS targetType,target_id AS targetId FROM messages`;

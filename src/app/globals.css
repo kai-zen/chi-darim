@@ -261,6 +261,25 @@ nav a[aria-current] {
   color: var(--accent);
   font-weight: 800;
 }
+.nav-icon {
+  position: relative;
+  flex: none;
+}
+.unread-badge {
+  position: absolute;
+  top: -9px;
+  left: 14px;
+  min-width: 20px;
+  padding: 0 4px;
+  border: 2px solid #fffdfa;
+  border-radius: 999px;
+  background: #bd3224;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 16px;
+  white-space: nowrap;
+}
 .card {
   text-align: center;
   padding: 44px 20px;

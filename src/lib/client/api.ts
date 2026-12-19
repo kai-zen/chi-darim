@@ -4,21 +4,25 @@ import type { PlanEntry } from "@/lib/shared/plan";
 import { addDays } from "@/lib/shared/date";
 
 type Write = { method: "POST" | "PUT" | "PATCH" | "DELETE"; actorId: number; body?: unknown };
+type Read = { method: "GET"; actorId: number };
 
-async function request<T>(path: `/api/${string}`, write?: Write, signal?: AbortSignal) {
-  const response = await fetch(path, write ? {
-    method: write.method,
-    headers: { "Content-Type": "application/json", "X-Actor-Id": String(write.actorId) },
-    body: JSON.stringify(write.body),
-  } : { cache: "no-store", signal });
+async function request<T>(path: `/api/${string}`, action?: Write | Read, signal?: AbortSignal) {
+  const response = await fetch(path, action && action.method !== "GET" ? {
+    method: action.method,
+    headers: { "Content-Type": "application/json", "X-Actor-Id": String(action.actorId) },
+    body: JSON.stringify(action.body),
+  } : {
+    cache: "no-store", signal,
+    headers: action && { "X-Actor-Id": String(action.actorId) },
+  });
   const result: ApiResult<T> = await response.json();
   if ("error" in result) throw Object.assign(new Error(result.error.message), { code: result.error.code });
   if (!response.ok) throw new Error("درخواست انجام نشد.");
   return { result, headers: response.headers };
 }
 
-export async function api<T>(path: `/api/${string}`, write?: Write): Promise<T> {
-  return (await request<T>(path, write)).result.data;
+export async function api<T>(path: `/api/${string}`, action?: Write | Read, signal?: AbortSignal): Promise<T> {
+  return (await request<T>(path, action, signal)).result.data;
 }
 
 export async function apiPage<T>(path: `/api/${string}`, signal?: AbortSignal): Promise<Page<T>> {
