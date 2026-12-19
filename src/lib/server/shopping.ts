@@ -39,7 +39,7 @@ export function shopping(input: unknown) {
   return page(rows, limit);
 }
 
-function get(id: number) {
+export function readShoppingItem(id: number) {
   const item = database().prepare<[number], ShoppingItem>(select + " WHERE s.id=?").get(id);
   if (!item) throw new ApiError(404, "ITEM_NOT_FOUND", "این قلم خرید پیدا نشد.");
   return item;
@@ -55,7 +55,7 @@ export function addItem(actor: number, input: unknown) {
   return db.transaction(() => {
     const row = db.prepare(`INSERT INTO shopping_items(name,quantity,note,created_by,updated_by)
       VALUES (?,?,?,?,?)`).run(value.name, value.quantity || null, value.note || null, actor, actor);
-    const item = get(Number(row.lastInsertRowid));
+    const item = readShoppingItem(Number(row.lastInsertRowid));
     activity(actor, "shopping", item.id, "added", label(item) + " را به لیست خرید اضافه کرد.");
     return item;
   }).immediate();
@@ -67,7 +67,7 @@ export function updateItem(action: "edit" | "buy" | "unbuy" | "remove") {
     if (!changes) empty.parse(input);
     const db = database();
     return db.transaction(() => {
-      const item = get(id);
+      const item = readShoppingItem(id);
       if (item.removedAt) {
         if (action === "remove") return item;
         throw new ApiError(409, "ITEM_REMOVED", label(item) + " از لیست حذف شده است.");
@@ -95,7 +95,7 @@ export function updateItem(action: "edit" | "buy" | "unbuy" | "remove") {
           if (name === item.name && quantity === item.quantity && note === item.note) return item;
           db.prepare(`UPDATE shopping_items SET name=?,quantity=?,note=?,updated_by=?,updated_at=${now}
             WHERE id=?`).run(name, quantity, note, actor, id);
-          const edited = get(id);
+          const edited = readShoppingItem(id);
           activity(actor, "shopping", id, "edited", label(edited) + " را در لیست خرید ویرایش کرد.");
           return edited;
         }
@@ -104,7 +104,7 @@ export function updateItem(action: "edit" | "buy" | "unbuy" | "remove") {
           WHERE id=? AND bought_at IS NULL AND removed_at IS NULL`).run(actor, actor, id);
         activity(actor, "shopping", id, "bought", label(item) + " را خرید.");
       }
-      return get(id);
+      return readShoppingItem(id);
     }).immediate();
   };
 }

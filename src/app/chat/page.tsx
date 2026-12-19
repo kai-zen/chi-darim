@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import { ArrowDown, Send } from "lucide-react";
 import { Actor, Avatar, Family } from "@/components/family-shell";
+import { ActivityDialog, ActivityLink, type Selection } from "@/components/chat-activity";
 import { Button } from "@/components/ui";
 import { api } from "@/lib/client/api";
 import { startChat } from "@/lib/client/chat";
@@ -28,6 +29,7 @@ export default function Chat() {
   const client = useQueryClient();
   const pathname = usePathname();
   const [rows, setRows] = useState<Message[]>([]);
+  const [selected, select] = useState<Selection>();
   const [history, setHistory] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -106,6 +108,7 @@ export default function Chat() {
             <div className="author"><Avatar user={user}/><strong>{user.name}</strong>
               <time dateTime={row.createdAt}>{format.format(new Date(row.createdAt))}</time></div>
             <div className="message-text" dir="auto">{row.body}</div>
+            {event && <ActivityLink type={row.targetType} id={row.targetId} open={select} />}
           </article>;
         })}
       </div>
@@ -129,5 +132,6 @@ export default function Chat() {
         <Send size={18}/>{send.isPending ? "در حال ارسال" : "ارسال"}
       </Button>
     </form>
+    {selected && <ActivityDialog target={selected} dismiss={() => select(undefined)}/>}
   </section>;
 }

@@ -6,7 +6,11 @@
 .chat-log article { padding: 10px 14px; margin: 10px 0; border-radius: 18px; border: 1px solid var(--line); }
 .chat-log .bubble { width: fit-content; max-width: 90%; margin-inline-start: auto; background: white; border-end-end-radius: 4px; }
 .chat-log .mine { margin-inline: 0 auto; background: #ffe6bf; border-radius: 18px 18px 4px 18px; }
-.activity { background: #fffaf1; color: var(--muted); font-size: .88rem; }
+.chat-log .activity { background: #fffaf1; color: var(--muted); font-size: .88rem; border-inline-start: 3px solid #db863d; padding-block: 8px; }
+.activity-link { display: flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 700; width: 100%; margin-bottom: -6px; }
+.activity-link svg:last-child { margin-inline-start: auto; }
+.chat dialog .meals { margin: 0; }
+.chat dialog .text-action { justify-content: center; }
 .author, .composer, .composer button, .jump { display: flex; align-items: center; gap: 8px; }
 .author { font-size: .86rem; margin-bottom: 4px; }
 .author .avatar { font-size: 16px; }

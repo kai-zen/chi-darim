@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react";
 import { X, CookingPot } from "lucide-react";
 
 export function Button(props: ComponentProps<"button">) {
@@ -15,15 +15,16 @@ export function Dialog({ children, dismiss, title, busy }: {
   children: ReactNode; dismiss: () => void; title?: string; busy?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
     return () => dialog.close();
   }, []);
-  return <dialog ref={ref} aria-labelledby={title ? "dialog-title" : "picker-title"}
+  return <dialog ref={ref} aria-labelledby={title ? titleId : "picker-title"}
     onCancel={event => busy ? event.preventDefault() : dismiss()}>
     <Button className="close" aria-label="بستن" disabled={busy} onClick={dismiss}><X /></Button>
-    {title && <h2 id="dialog-title">{title}</h2>}
+    {title && <h2 id={titleId} className="dialog-title">{title}</h2>}
     {children}
   </dialog>;
 }

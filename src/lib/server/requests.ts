@@ -41,6 +41,15 @@ export async function body(request: Request, allowEmpty = false) {
   catch { throw new ApiError(400, "INVALID_JSON", "درخواست نامعتبر است."); }
 }
 
+export function detailRoute(read: (id: number) => unknown) {
+  return async (_request: Request, context: { params: Promise<{ id: string }> }) => {
+    try {
+      const id = integer.parse((await context.params).id);
+      return Response.json({ data: read(id) }, { headers: noStore });
+    } catch (error) { return failure(error); }
+  };
+}
+
 export function createRoute(create: (actor: number, input: unknown) => unknown) {
   return async (request: Request) => {
     try {

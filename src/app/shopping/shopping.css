@@ -1,9 +1,5 @@
 .grocery-add { background: #fffdfa; border: 1px solid var(--line); padding: 16px; border-radius: 20px; }
 .grocery-fields { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; }
-.groceries .buyer, .purchase { color: #375d42; font-weight: 700; }
-.groceries .badge { flex: 0 1 auto; max-width: 46%; }
-.purchase { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
-.purchase input { width: 22px; height: 22px; accent-color: #375d42; }
 .groceries [aria-expanded=true] svg { transform: rotate(180deg); }
 .groceries article { scroll-margin-block: 100px; }
 .groceries article:target { outline: 2px solid var(--accent); }

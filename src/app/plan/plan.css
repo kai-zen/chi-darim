@@ -17,10 +17,7 @@
 .meal-detail span { color: var(--muted); font-size: .86rem; }
 .meal-detail b[data-state=eaten] { color: #477a56; }
 .meal-detail b[data-state=cancelled] { text-decoration: line-through; }
-.meal-actions { gap: 10px; }
-.meal-actions .text-action { justify-content: center; }
-.plan-option { text-align: right; padding: 10px; border-bottom: 1px solid var(--line); }
-.plan-option:hover, .meal-slot:hover { background: var(--paper); }
+.meal-slot:hover { background: var(--paper); }
 @media (min-width: 700px) {
   .day-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 }

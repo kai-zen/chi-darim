@@ -15,11 +15,22 @@ const resources: Record<string, string[]> = {
 };
 
 function invalidate(client: QueryClient, rows: Message[]) {
-  const keys = new Set(rows.flatMap(row => row.kind === "event" && row.targetType ?
-    resources[row.targetType] ?? [] : []));
-  if (keys.size) void client.invalidateQueries({
-    predicate: query => keys.has(String(query.queryKey[0])),
-    refetchType: "none",
+  const changed = new Set<string>();
+  const targets = new Set<string>();
+  for (const row of rows) {
+    if (row.kind !== "event" || !row.targetType || !row.targetId) continue;
+    const affected = resources[row.targetType];
+    if (!Array.isArray(affected)) continue;
+    for (const resource of affected) changed.add(resource);
+    targets.add(affected[0] + ":" + row.targetId);
+  }
+  // A poll embeds its current plan. Plan IDs and poll IDs are independent.
+  if (changed.size) void client.invalidateQueries({
+    predicate: ({ queryKey: [resource, id] }) => {
+      if (typeof id !== "number") return changed.has(String(resource));
+      return targets.has(resource + ":" + id) || (resource === "polls" && changed.has("plan"));
+    },
+    refetchType: "active",
   });
 }
 

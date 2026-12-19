@@ -1,0 +1,4 @@
+.groceries .buyer, .purchase { color: #375d42; font-weight: 700; }
+.groceries .badge { flex: 0 1 auto; max-width: 46%; }
+.groceries .purchase { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.groceries .purchase input { width: 22px; height: 22px; min-height: 0; accent-color: #375d42; }

@@ -26,7 +26,7 @@ const select = `SELECT p.id,p.title,p.kind,p.note,p.state,p.food_id AS foodId,
   p.proposed_slot AS proposedSlot,p.proposed_time AS proposedTime
   FROM proposals p JOIN users u ON u.id=p.created_by`;
 
-function get(id: number) {
+export function readProposal(id: number) {
   const row = database().prepare<[number], Proposal>(select + " WHERE p.id=?").get(id);
   if (!row) throw new ApiError(404, "NOT_FOUND", "پیشنهاد پیدا نشد.");
   return row;
@@ -57,7 +57,7 @@ export function createProposal(actor: number, input: unknown) {
         p.note || null, p.locationUrl ?? null, p.proposedDate ?? null, p.proposedSlot ?? null, p.proposedTime ?? null, actor);
     const id = Number(result.lastInsertRowid);
     activity(actor, "proposal", id, "created", `«${p.title}» را برای غذای ${kinds[p.kind]} پیشنهاد داد.`);
-    return get(id);
+    return readProposal(id);
   }).immediate();
 }
 
@@ -65,7 +65,7 @@ export function changeProposal(actor: number, input: unknown, id: number) {
   const { state } = z.strictObject({ state: z.enum(["withdrawn", "archived"]) }).parse(input);
   const db = database();
   return db.transaction(() => {
-    const old = get(id);
+    const old = readProposal(id);
     if (old.state === state) return old;
     if (old.state !== "active") throw new ApiError(409, "INACTIVE", "این پیشنهاد دیگر فعال نیست.");
     if (db.prepare(`SELECT 1 FROM poll_options o JOIN polls p ON p.id=o.poll_id
@@ -76,6 +76,6 @@ export function changeProposal(actor: number, input: unknown, id: number) {
     db.prepare("UPDATE proposals SET state=? WHERE id=?").run(state, id);
     activity(actor, "proposal", id, state,
       `پیشنهاد «${old.title}» را ${state === "archived" ? "بایگانی کرد" : "پس گرفت"}.`);
-    return get(id);
+    return readProposal(id);
   }).immediate();
 }

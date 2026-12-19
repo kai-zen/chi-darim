@@ -56,6 +56,7 @@ All user FKs refer to fixed users; never delete users. No cascade deletion of hi
 | POST /restaurants | name, locationUrl?, description? |
 | PATCH /restaurants/:id | name?, locationUrl?, description?, archived? |
 | GET /proposals?state=active&kind=&beforeId=&limit= | Suggestion list, newest first; date filter optional |
+| GET /proposals/:id | Current proposal including withdrawn or archived status for activity details |
 | POST /proposals | kind, title, foodId?, restaurantId?, note?, locationUrl?, proposedDate?, proposedSlot?, proposedTime? |
 | PATCH /proposals/:id | state: withdrawn or archived; prevent changes while referenced in open poll or planned meal |
 | GET /polls?from=&to=&state= | Polls by date range (max 31 days) |
@@ -70,6 +71,7 @@ All user FKs refer to fixed users; never delete users. No cascade deletion of hi
 | PUT /plan/:date/:slot | proposalId, replaceExistingPlan (default false); direct assignment |
 | PATCH /plan/:date/:slot | state: planned/eaten/cancelled; existing entry only |
 | GET /shopping?state=pending|bought|removed | Paginated list; default pending; bought newest first |
+| GET /shopping/:id | Current item including buyer, creator and removal history for activity details |
 | POST /shopping | name, quantity?, note? |
 | PATCH /shopping/:id | name?, quantity?, note?; only pending items |
 | POST /shopping/:id/buy | No body; actor is buyer; first successful purchase wins |

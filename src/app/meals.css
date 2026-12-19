@@ -1,8 +1,12 @@
 .meals, .entries, fieldset, .lookup { display: grid; gap: 16px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .meals { margin-top: 30px; }
+.meal-actions { gap: 10px; }
+.meal-actions .text-action { justify-content: center; }
+.plan-option { text-align: right; padding: 10px; border-bottom: 1px solid var(--line); }
+.plan-option:hover { background: var(--paper); }
 .meals h1 { margin: 0; font-size: 1.55rem; }
-.meals h2, #dialog-title { font-weight: 850; font-size: 1.17rem; }
-#dialog-title { margin: 0 0 20px 36px; }
+.meals h2, .dialog-title { font-weight: 850; font-size: 1.17rem; }
+.dialog-title { margin: 0 0 20px 36px; }
 .meals p, fieldset p { margin: 0; white-space: pre-wrap; }
 .line, .tabs, .archive, .map, .meals button, .text-action, footer {
   display: flex; align-items: center; gap: 6px;
