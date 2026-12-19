@@ -2,8 +2,10 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 
+# npm 10 runs node-gyp for better-sqlite3 even when a prebuilt binding exists.
+RUN apk add --no-cache python3 make g++
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm_config_nodedir=/usr/local npm ci
 
 COPY . .
 RUN NEXT_OUTPUT=standalone npm run build
