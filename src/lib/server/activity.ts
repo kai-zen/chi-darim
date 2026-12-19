@@ -1,9 +1,10 @@
 import "server-only";
 import { database } from "./db";
 
-export function activity(actor: number, target: "food" | "restaurant" | "proposal" | "plan" | "poll",
+export function activity(actor: number, target: "food" | "restaurant" | "proposal" | "plan" | "poll" | "shopping",
   id: number, action: "created" | "updated" | "withdrawn" | "archived" | "changed" | "state_changed" |
-    "option_added" | "closed" | "cancelled" | "vote.cast" | "vote.changed" | "vote.removed", detail: string) {
+    "option_added" | "closed" | "cancelled" | "vote.cast" | "vote.changed" | "vote.removed" |
+    "added" | "edited" | "bought" | "unbought" | "removed", detail: string) {
   const db = database();
   if (!db.inTransaction) throw new Error("Activity must share the mutation transaction");
   const name = db.prepare("SELECT name FROM users WHERE id=?").pluck().get(actor);

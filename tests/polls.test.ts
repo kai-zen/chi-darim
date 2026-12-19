@@ -163,6 +163,6 @@ test("poll lifecycle, transactional close and home", async t => {
     assert.equal(data.openPolls.length,1);
     assert.equal(data.openPolls[0].mealDate,"2026-03-27");
     assert.equal(data.proposals.length,4);
-    assert.equal(data.shoppingPendingCount,null);
+    assert.equal(data.shoppingPendingCount,0);
   });
 });

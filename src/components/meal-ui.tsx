@@ -8,7 +8,7 @@ import type { Catalog } from "@/lib/shared/meals";
 import { Actor } from "./family-shell";
 import { Button, Dialog } from "./ui";
 
-type Resource = Catalog | "proposals";
+type Resource = Catalog | "proposals" | "shopping";
 
 export function useList<T>(resource: Resource, params: Record<string, string>, enabled = true) {
   const result = useInfiniteQuery({
@@ -59,7 +59,7 @@ export function Editor({ resource, id, title, submit, fields, children, close, d
   const client = useQueryClient();
   const refresh = async () => {
     await client.invalidateQueries({ queryKey: [resource] });
-    if (resource === "proposals") await client.invalidateQueries({ queryKey: ["home"] });
+    if (resource === "proposals" || resource === "shopping") await client.invalidateQueries({ queryKey: ["home"] });
   };
   const save = useMutation({
     mutationFn: (body: unknown) => api(`/api/${resource}${id ? "/" + id : ""}`, {

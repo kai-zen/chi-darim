@@ -7,7 +7,7 @@ import { api } from "@/lib/client/api";
 import { slots, statuses, type Slot } from "@/lib/shared/plan";
 import type { HomeSummary } from "@/lib/shared/polls";
 import { PollBuilder, PollCard } from "@/components/polls";
-import { CookingPot, Utensils, ChevronLeft } from "lucide-react";
+import { CookingPot, Utensils, ChevronLeft, ShoppingBasket } from "lucide-react";
 import { Button } from "@/components/ui";
 import { Editor, MapLink, Results, useFeedback, useList } from "@/components/meal-ui";
 import { ProposalForm } from "@/components/proposal-form";
@@ -68,6 +68,11 @@ export default function Home() {
       <Button onClick={() => suggest("home")}><CookingPot/>پیشنهاد غذا</Button>
       <Button onClick={() => suggest("out")}><Utensils/>بریم بیرون؟</Button>
     </div>
+    {home && <Link className="today-meal" href="/shopping">
+      <span className="line"><b className="flex items-center gap-2"><ShoppingBasket size={20}/>افزودن به خرید</b>
+        <span className="badge">{home.shoppingPendingCount.toLocaleString("fa-IR")} قلم مانده</span>
+      </span>
+    </Link>}
     <div className="line"><h2>{full ? "پیشنهادها" : "پیشنهادهای اخیر"}</h2>
       <Button className="text-action" onClick={() => expand(!full)}>{full ? "بازگشت" : "همه پیشنهادها"}<ChevronLeft size={18}/></Button>
     </div>
@@ -99,7 +104,6 @@ export default function Home() {
       {home.upcomingPlan.slice(0, 4).map(p => <Link className="today-meal" href={`/plan?date=${p.mealDate}#day-${p.mealDate}`} key={p.id}>
         {slots[p.mealSlot]} · {jalali(p.mealDate)} · {p.title}
       </Link>)}
-      <p>تعداد اقلام خرید در مرحلهٔ چهارم آماده می‌شود.</p>
       {builder && <PollBuilder date={home.date} proposal={builder.proposal} dismiss={() => build(undefined)} />}
     </>}
     {initial && <ProposalForm initial={initial} {...actions} />}

@@ -15,5 +15,5 @@ export type Poll = {
 };
 export type HomeSummary = {
   date: string; todayPlan: PlanEntry[]; upcomingPlan: PlanEntry[];
-  openPolls: Poll[]; proposals: Proposal[]; shoppingPendingCount: null;
+  openPolls: Poll[]; proposals: Proposal[]; shoppingPendingCount: number;
 };

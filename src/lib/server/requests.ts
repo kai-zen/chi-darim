@@ -50,11 +50,11 @@ export function createRoute(create: (actor: number, input: unknown) => unknown) 
   };
 }
 
-export function editRoute(edit: (actor: number, input: unknown, id: number) => unknown) {
+export function editRoute(edit: (actor: number, input: unknown, id: number) => unknown, allowEmpty = false) {
   return async (request: Request, context: { params: Promise<{ id: string }> }) => {
     try {
       const id = integer.parse((await context.params).id);
-      return Response.json({ data: edit(requireActor(request), await body(request), id) });
+      return Response.json({ data: edit(requireActor(request), await body(request, allowEmpty), id) });
     } catch (error) { return failure(error); }
   };
 }

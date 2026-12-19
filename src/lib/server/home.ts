@@ -6,6 +6,7 @@ import { database } from "./db";
 import { mealDate, readPlan, familyToday } from "./plan";
 import { polls } from "./polls";
 import { proposals } from "./proposals";
+import { pendingCount } from "./shopping";
 
 export function home(query: unknown): HomeSummary {
   const date = z.strictObject({ date: mealDate.optional() }).parse(query).date ?? familyToday();
@@ -16,7 +17,7 @@ export function home(query: unknown): HomeSummary {
       date, todayPlan: plan.filter(p => p.mealDate === date),
       upcomingPlan: plan.filter(p => p.mealDate !== date && p.state === "planned").slice(0, 10),
       openPolls: polls({ ...range, state: "open" }, 10),
-      proposals: proposals({ limit: "4" }).data, shoppingPendingCount: null,
+      proposals: proposals({ limit: "4" }).data, shoppingPendingCount: pendingCount(),
     };
   })();
 }

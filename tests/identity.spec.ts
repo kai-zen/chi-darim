@@ -116,6 +116,60 @@ test("family members share catalog and suggestions at 360px", async ({ page }) =
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });
 
+test("bread retains its creator, conflicting purchase refreshes, undo and removal survive reload", async ({ page, browser, baseURL }) => {
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const bread = page.locator("article").filter({ hasText: "نان" });
+  await page.goto("/");
+  await button("مامان").click();
+  await page.getByRole("link", { name: /افزودن به خرید/ }).click();
+  await page.getByLabel("نام کالا").fill("نان");
+  await page.getByLabel("مقدار").fill("۲ عدد");
+  await page.getByLabel("یادداشت").fill("تازه");
+  await button("افزودن به خرید").click();
+  await expect(bread).toContainText("اضافه کرده: مامان");
+  await button("ویرایش").click();
+  await page.getByRole("dialog").getByLabel("یادداشت").fill("سنگک");
+  await button("ذخیره").click();
+  await expect(bread).toContainText("سنگک");
+  await page.locator('nav a[href="/"]').click();
+  await expect(page.getByText("۱ قلم مانده")).toBeVisible();
+  await page.locator("header button").click();
+  await button("داداش").click();
+  await page.locator('nav a[href="/shopping"]').click();
+  const other = await browser.newPage({ baseURL, viewport: { width: 360, height: 740 } });
+  try {
+    await other.goto("/shopping");
+    await other.getByRole("button", { name: "بابا" }).click();
+    const stale = other.getByRole("checkbox", { name: "خریدم" });
+    await expect(stale).toBeVisible();
+    await page.getByRole("checkbox", { name: "خریدم" }).click();
+    await expect(bread).toContainText("خریده: داداش");
+    await expect(bread).toContainText("اضافه کرده: مامان");
+    const conflict = other.waitForResponse(r => r.url().endsWith("/buy"));
+    await stale.click();
+    expect((await conflict).status()).toBe(409);
+    await expect(other.locator("main").getByRole("alert")).toContainText("داداش");
+    await expect(other.locator("article")).toContainText("خریده: داداش");
+    await other.getByRole("button", { name: "لغو خرید" }).click();
+    await expect(stale).toBeVisible();
+    await other.reload();
+    await expect(stale).toBeVisible();
+  } finally { await other.close(); }
+  await page.reload();
+  await expect(bread).toContainText("۲ عدد");
+  await expect(bread).not.toContainText("خریده");
+  await button("حذف").click();
+  await button("تأیید حذف").click();
+  await expect(bread).toHaveCount(0);
+  await page.reload();
+  await button("حذف‌شده‌ها").click();
+  await expect(bread).toContainText("حذف کرده: داداش");
+  await expect(bread).toContainText("اضافه کرده: مامان");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await page.locator('nav a[href="/"]').click();
+  await expect(page.getByText("۰ قلم مانده")).toBeVisible();
+});
+
 test.describe("weekly plan", () => {
   test.use({ timezoneId: "America/Los_Angeles" });
   test("family dates, two actors, assignment, replacement and state changes at 360px", async ({ page }) => {
