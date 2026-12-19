@@ -32,7 +32,7 @@ Use a temporary SQLite database per test suite; execute actual migrations. Test 
 
 ## Example multi-user end-to-end scenario
 1. Mother selects مامان, adds «نان» to shopping, proposes «قورمه‌سبزی».
-2. Brother selects داداش on different browser, marks bread bought and proposes eating pizza out.
+2. Brother selects عرشیا on different browser, marks bread bought and proposes eating pizza out.
 3. User opens dinner poll with both proposals, votes pizza; father votes home food; mother votes home; brother votes pizza. UI shows 2–2, four distinct voters.
 4. Father explicitly chooses home option after tie warning. Closed poll and dinner plan appear together; one event records father as closer; no additional votes accepted.
 5. Open chat in two browsers. Both see timeline of all actions; send text and retry same clientId; exactly one message. Switch profile on one browser and send another; actor correct. Hide chat and check requests stop. Reopen, catch up incrementally.

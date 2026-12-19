@@ -1,26 +1,145 @@
-.chat { display: flex; flex-direction: column; gap: 10px; height: calc(100dvh - 200px - env(safe-area-inset-bottom)); min-height: 340px; margin-top: 16px; }
-.chat h1 { font-size: 1.4rem; margin: 0; }
-.chat [role=alert] { font-size: .9rem; }
-.chat-frame { flex: 1; position: relative; min-height: 0; }
-.chat-log { height: 100%; overflow-y: auto; overflow-anchor: none; overscroll-behavior: contain; padding: 8px; border-block: 1px solid var(--line); }
-.chat-log article { padding: 10px 14px; margin: 10px 0; border-radius: 18px; border: 1px solid var(--line); }
-.chat-log .bubble { width: fit-content; max-width: 90%; margin-inline-start: auto; background: white; border-end-end-radius: 4px; }
-.chat-log .mine { margin-inline: 0 auto; background: #ffe6bf; border-radius: 18px 18px 4px 18px; }
-.chat-log .activity { background: #fffaf1; color: var(--muted); font-size: .88rem; border-inline-start: 3px solid #db863d; padding-block: 8px; }
-.activity-link { display: flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 700; width: 100%; margin-bottom: -6px; }
-.activity-link svg:last-child { margin-inline-start: auto; }
-.chat dialog .meals { margin: 0; }
-.chat dialog .text-action { justify-content: center; }
-.author, .composer, .composer button, .jump { display: flex; align-items: center; gap: 8px; }
-.author { font-size: .86rem; margin-bottom: 4px; }
-.author .avatar { font-size: 16px; }
-.author time { font-size: .78rem; color: var(--muted); margin-inline-start: auto; }
-.message-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-.older { display: block; margin: auto; color: var(--accent); font-weight: 700; }
-.jump { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); background: #375d42; color: white; border-radius: 24px; padding: 8px 18px; }
-.composer textarea { flex: 1; min-width: 0; background: white; border: 1px solid #cdb59c; padding: 10px; border-radius: 14px; resize: none; }
-.composer button { margin: 0; padding: 12px; }
+.shell:has(.chat) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding-bottom: calc(86px + env(safe-area-inset-bottom));
+}
+.shell:has(.chat) main {
+  flex: 1;
+  min-height: 0;
+}
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding-top: 12px;
+}
+.chat h1 {
+  font-size: 1.4rem;
+  margin: 0;
+}
+.chat [role="alert"] {
+  font-size: 0.9rem;
+}
+.chat-frame {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+.chat-log {
+  height: 100%;
+  overflow-y: auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  padding: 0 4px;
+  border-block: 1px solid var(--line);
+}
+.chat-log article {
+  padding: 10px 14px;
+  margin: 10px 0;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+}
+.chat-log .bubble {
+  width: fit-content;
+  max-width: 90%;
+  margin-inline-start: auto;
+  background: white;
+  border-end-end-radius: 4px;
+}
+.chat-log .mine {
+  margin-inline: 0 auto;
+  background: #ffe6bf;
+  border-radius: 18px 18px 4px 18px;
+}
+.chat-log .activity {
+  background: #fffdf8;
+  color: var(--ink);
+  font-size: 0.93rem;
+  border-inline-start: 3px solid #db863d;
+  padding-block: 8px;
+}
+.activity-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-weight: 700;
+  width: 100%;
+  margin-bottom: -6px;
+}
+.activity-link svg:last-child {
+  margin-inline-start: auto;
+}
+.chat dialog .meals {
+  margin: 0;
+}
+.chat dialog .text-action {
+  justify-content: center;
+}
+.author,
+.composer,
+.composer button,
+.jump {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.author {
+  font-size: 0.86rem;
+  margin-bottom: 4px;
+}
+.author .avatar {
+  font-size: 16px;
+}
+.author time {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-inline-start: auto;
+}
+.message-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.older {
+  display: block;
+  margin: auto;
+  color: var(--accent);
+  font-weight: 700;
+}
+.jump {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #375d42;
+  color: white;
+  border-radius: 24px;
+  padding: 8px 18px;
+}
+.composer textarea {
+  flex: 1;
+  min-width: 0;
+  background: white;
+  border: 1px solid #cdb59c;
+  padding: 10px;
+  border-radius: 14px;
+  resize: none;
+}
+.composer button {
+  margin: 0;
+  padding: 12px;
+}
+.composer button:disabled {
+  background: #796352;
+  opacity: 1;
+}
 @media (min-width: 700px) {
-  .shell:has(.chat) { padding-bottom: 20px; }
-  .chat { height: calc(100dvh - 218px); }
+  .shell:has(.chat) {
+    padding-bottom: 20px;
+  }
+  .chat-log {
+    padding-inline: 18px;
+  }
 }

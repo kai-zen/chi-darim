@@ -1,9 +1,36 @@
-.grocery-add { background: #fffdfa; border: 1px solid var(--line); padding: 16px; border-radius: 20px; }
-.grocery-fields { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; }
-.groceries [aria-expanded=true] svg { transform: rotate(180deg); }
-.groceries article { scroll-margin-block: 100px; }
-.groceries article:target { outline: 2px solid var(--accent); }
+.grocery-add {
+  background: #fffdfa;
+  border: 1px solid var(--line);
+  padding: 14px;
+  border-radius: 20px;
+}
+.grocery-add fieldset {
+  gap: 10px;
+}
+.grocery-add .button {
+  background: #386443;
+}
+.grocery-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 12px;
+}
+.groceries [aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.groceries article {
+  scroll-margin-block: 100px;
+}
+.groceries article:target {
+  outline: 2px solid var(--accent);
+}
 @media (min-width: 700px) {
-  .grocery-add fieldset { grid-template-columns: 1fr 1fr; align-items: end; }
-  .grocery-add .button, .grocery-add a { grid-column: 1 / -1; }
+  .grocery-add fieldset {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+  .grocery-add .button,
+  .grocery-add a {
+    grid-column: 1 / -1;
+  }
 }

@@ -70,7 +70,7 @@ test("shared shopping list on isolated SQLite", async t => {
     assert.equal(edited.updatedBy,3);
     const bought = await write(buy,4,id);
     assert.equal(bought.creatorName,"مامان");
-    assert.equal(bought.buyerName,"داداش");
+    assert.equal(bought.buyerName,"عرشیا");
     assert.equal(bought.createdAt,bread.createdAt);
     assert.equal(bought.updatedBy,4);
     assert.equal(bought.boughtAt,bought.updatedAt);
@@ -95,7 +95,7 @@ test("shared shopping list on isolated SQLite", async t => {
     const event = events(id).at(-1)!;
     assert.equal(event.type,"shopping.unbought");
     assert.equal(event.actor,1);
-    assert.match(event.body,/بابا.*نان.*داداش/);
+    assert.match(event.body,/بابا.*نان.*عرشیا/);
     const removed = await write(DELETE,3,id);
     assert.deepEqual(await write(DELETE,1,id),removed);
     assert.equal(events(id).length,5);

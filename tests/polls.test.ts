@@ -93,7 +93,7 @@ test("poll lifecycle, transactional close and home", async t => {
     const tied = readPoll(poll.id);
     assert.equal(tied.state,"open");
     assert.deepEqual(tied.options.map(o => o.count),[2,2,0]);
-    assert.deepEqual(tied.options[1].voters.map(v => v.name),["من","داداش"]);
+    assert.deepEqual(tied.options[1].voters.map(v => v.name),["علی","عرشیا"]);
     assert.equal(db.prepare("SELECT count(*) FROM meal_plan").pluck().get(),0);
   });
 

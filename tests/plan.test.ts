@@ -80,7 +80,7 @@ test("weekly routes and meal_plan integrity", async t => {
     assert.equal(changed.createdAt, saved.createdAt);
     assert.equal(changed.createdBy, 1);
     assert.equal(changed.updatedBy, 3);
-    assert.equal(changed.updaterName, "من");
+    assert.equal(changed.updaterName, "علی");
     assert.equal(changed.title, second.title);
     await write(PUT, 4, { proposalId: dated.id }, 201, day, "dinner");
     assert.equal(db.prepare("SELECT count(*) FROM meal_plan").pluck().get(), 2);

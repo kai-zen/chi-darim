@@ -1,18 +1,32 @@
 "use client";
 
-import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import { ArrowDown, Send } from "lucide-react";
 import { Actor, Avatar, Family } from "@/components/family-shell";
-import { ActivityDialog, ActivityLink, type Selection } from "@/components/chat-activity";
+import {
+  ActivityDialog,
+  ActivityLink,
+  type Selection,
+} from "@/components/chat-activity";
 import { Button } from "@/components/ui";
 import { api } from "@/lib/client/api";
 import { startChat } from "@/lib/client/chat";
 import type { Message } from "@/lib/shared/messages";
 import "./chat.css";
 
-const format = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { dateStyle: "short", timeStyle: "short" });
+const format = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+  dateStyle: "short",
+  timeStyle: "short",
+});
 
 function uuid() {
   if (crypto.randomUUID) return crypto.randomUUID();
@@ -20,7 +34,11 @@ function uuid() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   bytes[6] = (bytes[6] & 15) | 64;
   bytes[8] = (bytes[8] & 63) | 128;
-  return Array.from(bytes, (b,i) => ([4,6,8,10].includes(i) ? "-" : "") + b.toString(16).padStart(2,"0")).join("");
+  return Array.from(
+    bytes,
+    (b, i) =>
+      ([4, 6, 8, 10].includes(i) ? "-" : "") + b.toString(16).padStart(2, "0"),
+  ).join("");
 }
 
 export default function Chat() {
@@ -45,25 +63,49 @@ export default function Chat() {
 
   const receive = useCallback((page: Message[], older: boolean) => {
     const index = messages.current;
-    const fresh = page.filter(row => !index.has(row.id));
+    const fresh = page.filter((row) => !index.has(row.id));
     if (!fresh.length) return;
     if (older) {
       const first = log.current?.querySelector<HTMLElement>("[data-message]");
-      if (first) anchor.current = { node: first, top: first.getBoundingClientRect().top };
+      if (first)
+        anchor.current = {
+          node: first,
+          top: first.getBoundingClientRect().top,
+        };
     } else if (!following.current) setUnseen(true);
     for (const row of fresh) index.set(row.id, row);
-    setRows([...index.values()].sort((a,b) => a.id - b.id));
+    setRows([...index.values()].sort((a, b) => a.id - b.id));
   }, []);
 
   useEffect(() => {
     if (pathname !== "/chat") return;
     const reader = startChat(client, {
-      receive(page, older) { receive(page, older); setReady(true); },
-      history: setHistory, loading: setBusy, failure: setFailed,
+      receive(page, older) {
+        receive(page, older);
+        setReady(true);
+      },
+      history: setHistory,
+      loading: setBusy,
+      failure: setFailed,
     });
     feed.current = reader;
-    return () => { reader.stop(); feed.current = null; };
+    return () => {
+      reader.stop();
+      feed.current = null;
+    };
   }, [client, pathname, receive]);
+
+  useLayoutEffect(() => {
+    const list = log.current;
+    if (!list) return;
+    // Keep the latest message in view on resize unless someone is reading history.
+    const observer = new ResizeObserver(() => {
+      if (following.current && !anchor.current)
+        list.scrollTop = list.scrollHeight;
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, []);
 
   useLayoutEffect(() => {
     const list = log.current;
@@ -77,7 +119,11 @@ export default function Chat() {
 
   const send = useMutation({
     mutationFn: (body: { body: string; clientId: string }) =>
-      api<Message>("/api/messages", { method: "POST", actorId: actor.id, body }),
+      api<Message>("/api/messages", {
+        method: "POST",
+        actorId: actor.id,
+        body,
+      }),
     retry: false,
     onSuccess(message) {
       receive([message], false);
@@ -86,52 +132,139 @@ export default function Chat() {
     },
   });
 
-  return <section className="chat">
-    <div className="line"><h1>گپ خانوادگی</h1>
-      {failed && <div role="alert">اتصال برقرار نیست <Button className="text-action" onClick={() => feed.current?.retry()}>تلاش دوباره</Button></div>}
-    </div>
-    <div className="chat-frame">
-      <div className="chat-log" ref={log} role="log" aria-label="پیام‌های خانواده" tabIndex={0}
-        onScroll={event => {
-          const el = event.currentTarget;
-          following.current = el.scrollHeight - el.scrollTop - el.clientHeight < 36;
-          if (following.current) setUnseen(false);
-        }}>
-        {history && <Button className="older" disabled={busy} onClick={() => feed.current?.older()}>پیام‌های قدیمی‌تر</Button>}
-        {!ready && !failed && <p>در حال دریافت پیام‌ها…</p>}
-        {ready && !rows.length && <p>اولین پیام خانواده را بنویسید.</p>}
-        {rows.map(row => {
-          const user = users.find(member => member.id === row.userId)!;
-          const event = row.kind === "event";
-          return <article key={row.id} data-message={row.id}
-            className={event ? "activity" : row.userId === actor.id ? "bubble mine" : "bubble"}>
-            <div className="author"><Avatar user={user}/><strong>{user.name}</strong>
-              <time dateTime={row.createdAt}>{format.format(new Date(row.createdAt))}</time></div>
-            <div className="message-text" dir="auto">{row.body}</div>
-            {event && <ActivityLink type={row.targetType} id={row.targetId} open={select} />}
-          </article>;
-        })}
+  return (
+    <section className="chat">
+      <div className="line">
+        <h1>گپ خانوادگی</h1>
+        {failed && (
+          <div role="alert">
+            اتصال برقرار نیست{" "}
+            <Button
+              className="text-action"
+              onClick={() => feed.current?.retry()}
+            >
+              تلاش دوباره
+            </Button>
+          </div>
+        )}
       </div>
-      {unseen && <Button className="jump" onClick={() => {
-        if (log.current) log.current.scrollTop = log.current.scrollHeight;
-        following.current = true;
-        setUnseen(false);
-      }}><ArrowDown size={16}/>پیام جدید</Button>}
-    </div>
-    {send.error && <div role="alert">ارسال تأیید نشد. برای تلاش دوباره، پیام را دوباره بفرستید.</div>}
-    <form className="composer" onSubmit={event => {
-      event.preventDefault();
-      const body = draft.trim();
-      if (!ready || !body || send.isPending) return;
-      if (retry.current?.body !== body) retry.current = { body, clientId: uuid() };
-      send.mutate(retry.current);
-    }}>
-      <textarea rows={2} maxLength={2000} aria-label="متن پیام" placeholder="پیام بنویسید…" value={draft}
-        disabled={send.isPending} onChange={e => setDraft(e.target.value)}/>
-      <Button type="submit" disabled={!ready || !draft.trim() || send.isPending}>
-        <Send size={18}/>{send.isPending ? "در حال ارسال" : "ارسال"}
-      </Button>
-    </form>
-    {selected && <ActivityDialog target={selected} dismiss={() => select(undefined)}/>}
-  </section>;
+      <div className="chat-frame">
+        <div
+          className="chat-log"
+          ref={log}
+          role="log"
+          aria-label="پیام‌های خانواده"
+          tabIndex={0}
+          onScroll={(event) => {
+            const el = event.currentTarget;
+            following.current =
+              el.scrollHeight - el.scrollTop - el.clientHeight < 36;
+            if (following.current) setUnseen(false);
+          }}
+        >
+          {history && (
+            <Button
+              className="older"
+              disabled={busy}
+              onClick={() => feed.current?.older()}
+            >
+              پیام‌های قدیمی‌تر
+            </Button>
+          )}
+          {!ready && !failed && (
+            <p className="loading" role="status">
+              در حال دریافت پیام‌ها…
+            </p>
+          )}
+          {ready && !rows.length && (
+            <p className="empty">اولین پیام خانواده را بنویسید.</p>
+          )}
+          {rows.map((row) => {
+            const user = users.find((member) => member.id === row.userId)!;
+            const event = row.kind === "event";
+            return (
+              <article
+                key={row.id}
+                data-message={row.id}
+                className={
+                  event
+                    ? "activity"
+                    : row.userId === actor.id
+                      ? "bubble mine"
+                      : "bubble"
+                }
+              >
+                <div className="author">
+                  <Avatar user={user} />
+                  <strong>{user.name}</strong>
+                  <time dateTime={row.createdAt}>
+                    {format.format(new Date(row.createdAt))}
+                  </time>
+                </div>
+                <div className="message-text" dir="auto">
+                  {row.body}
+                </div>
+                {event && (
+                  <ActivityLink
+                    type={row.targetType}
+                    id={row.targetId}
+                    open={select}
+                  />
+                )}
+              </article>
+            );
+          })}
+        </div>
+        {unseen && (
+          <Button
+            className="jump"
+            onClick={() => {
+              if (log.current) log.current.scrollTop = log.current.scrollHeight;
+              following.current = true;
+              setUnseen(false);
+            }}
+          >
+            <ArrowDown size={16} />
+            پیام جدید
+          </Button>
+        )}
+      </div>
+      {send.error && (
+        <div role="alert">
+          ارسال تأیید نشد. برای تلاش دوباره، پیام را دوباره بفرستید.
+        </div>
+      )}
+      <form
+        className="composer"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const body = draft.trim();
+          if (!ready || !body || send.isPending) return;
+          if (retry.current?.body !== body)
+            retry.current = { body, clientId: uuid() };
+          send.mutate(retry.current);
+        }}
+      >
+        <textarea
+          rows={2}
+          maxLength={2000}
+          aria-label="متن پیام"
+          placeholder="پیام بنویسید…"
+          value={draft}
+          disabled={send.isPending}
+          onChange={(e) => setDraft(e.target.value)}
+        />
+        <Button
+          type="submit"
+          disabled={!ready || !draft.trim() || send.isPending}
+        >
+          <Send size={18} />
+          {send.isPending ? "در حال ارسال" : "ارسال"}
+        </Button>
+      </form>
+      {selected && (
+        <ActivityDialog target={selected} dismiss={() => select(undefined)} />
+      )}
+    </section>
+  );
 }

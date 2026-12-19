@@ -30,7 +30,7 @@ test("migration survives restart, users route and actor validation use real SQLi
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("cache-control"), "no-store");
   const { data } = await response.json();
-  assert.deepEqual(data.map((u: { name: string }) => u.name), ["بابا", "مامان", "من", "داداش"]);
+  assert.deepEqual(data.map((u: { name: string }) => u.name), ["بابا", "مامان", "علی", "عرشیا"]);
   assert.equal(data[0].avatarKey, "father");
 
   const actor = (value: string) => requireActor(new Request("http://localhost", {
@@ -49,7 +49,7 @@ test("migration survives restart, users route and actor validation use real SQLi
   const reopened = connect();
   try {
     assert.equal(reopened.prepare("SELECT name FROM users WHERE id=1").pluck().get(), "persistent");
-    assert.equal(reopened.prepare("SELECT count(*) FROM schema_migrations").pluck().get(), 1);
+    assert.equal(reopened.prepare("SELECT count(*) FROM schema_migrations").pluck().get(), 2);
   } finally { reopened.close(); }
 });
 

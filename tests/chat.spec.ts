@@ -23,7 +23,7 @@ test("two clients, lost response, same UUID, live cadence and sender", async ({ 
   try {
     await open(sender, "مامان");
     const reads = observe(page);
-    await open(page, "داداش");
+    await open(page, "عرشیا");
     const attempts: string[] = [];
     await sender.route("**/api/messages", async route => {
       const request = route.request();
@@ -80,7 +80,7 @@ test("older scroll anchor, incoming indicator, activity and cursor drain across 
   }
   await seed(1,61);
   const reads = observe(page);
-  await open(page,"من");
+  await open(page,"علی");
   const messages = page.locator("[data-message]");
   await expect(messages).toHaveCount(30);
   const log = page.getByRole("log");
@@ -181,7 +181,7 @@ test("failed requests keep the cursor and back off to 60s, success restores 5s",
   });
   const reads = observe(page);
   await page.clock.install({ time: new Date("2026-03-21T00:00:00Z") });
-  await open(page, "من");
+  await open(page, "علی");
   await page.clock.pauseAt(new Date("2026-03-21T00:00:04Z"));
   let failures = 5;
   await page.route("**/api/messages?afterId=*", async route => {

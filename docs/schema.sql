@@ -6,7 +6,7 @@ BEGIN;
 CREATE TABLE users (
  id INTEGER PRIMARY KEY CHECK(id BETWEEN 1 AND 4), name TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('father','mother','son','brother')), avatar_key TEXT NOT NULL
 );
-INSERT INTO users VALUES (1,'بابا','father','father'),(2,'مامان','mother','mother'),(3,'من','son','son'),(4,'داداش','brother','brother');
+INSERT INTO users VALUES (1,'بابا','father','father'),(2,'مامان','mother','mother'),(3,'علی','son','son'),(4,'عرشیا','brother','brother');
 CREATE TABLE foods (
  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL COLLATE NOCASE UNIQUE, description TEXT, image_path TEXT, archived INTEGER NOT NULL DEFAULT 0 CHECK(archived IN (0,1)), created_by INTEGER NOT NULL REFERENCES users(id), created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );

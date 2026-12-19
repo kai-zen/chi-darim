@@ -80,7 +80,7 @@ export function ShoppingCard({ item, write, edit, remove }: {
               onChange={() => save.mutate({ action: "buy", item })}/>خریدم</label>
             {edit && <Button disabled={busy} onClick={() => { save.reset(); edit(item); }}>ویرایش</Button>}
           </>}
-        {remove && <Button disabled={busy} onClick={() => { save.reset(); remove(item); }}>حذف</Button>}
+        {remove && <Button className="button danger" disabled={busy} onClick={() => { save.reset(); remove(item); }}>حذف</Button>}
       </footer>}
   </article>;
 }

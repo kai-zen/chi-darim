@@ -119,7 +119,7 @@ function Finalize({ id, cancel, dismiss }: { id: number; cancel: boolean; dismis
         <strong>{slots[poll.mealSlot]} · {jalali(poll.mealDate)}</strong>
         {cancel ? <>
           <p>رأی‌گیری لغو شود؟ گزینه‌ها و رأی‌ها در سابقه می‌مانند.</p>
-          <Button onClick={() => save.mutate({ path: "/" + id + "/cancel" })}>تأیید لغو رأی‌گیری</Button>
+          <Button className="button danger" onClick={() => save.mutate({ path: "/" + id + "/cancel" })}>تأیید لغو رأی‌گیری</Button>
         </> : <>
           {poll.options.map(o => <Button className="poll-choice" key={o.id} aria-pressed={winner === o.id}
             onClick={() => { choose(o.id); approve(undefined); }}>{o.title} · {kinds[o.kind]} · {count(o.count)} رأی</Button>)}
@@ -151,16 +151,16 @@ export function PollCard({ poll }: { poll: Poll }) {
   const vote = (optionId?: number) => save.mutate({
     path: "/" + poll.id + "/vote", method: optionId ? "PUT" : "DELETE", body: optionId ? { optionId } : undefined,
   });
-  return <section className="poll-card">
+  return <section className="poll-card" aria-busy={save.isPending}>
     <div className="line"><strong>{slots[poll.mealSlot]} · {jalali(poll.mealDate)}</strong>
-      <span>{count(poll.voteCount)} از ۴ رأی</span></div>
+      <span className="badge">{count(poll.voteCount)} از ۴ رأی</span></div>
     <p>آغازگر {poll.creatorName} · {open ? (tied ? "تساوی" : "باز") :
       (poll.state === "closed" ? "بسته شده توسط " : "لغو شده توسط ") + poll.closerName}</p>
     {poll.options.map(o => <Button className="poll-choice" key={o.id} aria-pressed={myVote?.id === o.id}
       disabled={!open || save.isPending} onClick={() => vote(o.id)}>
-      <span className="line"><strong>{o.id === poll.winningOptionId && "برنده · "}{o.title} · {kinds[o.kind]}</strong>
+      <span className="line"><strong>{o.id === poll.winningOptionId && "برنده · "}{o.title}</strong>
         <span>{open && max && max === o.count && !tied ? "پیشتاز · " : ""}{count(o.count)} رأی</span></span>
-      <small>پیشنهاد {o.proposerName} · افزودهٔ {o.offererName}</small>
+      <small>{kinds[o.kind]} · پیشنهاد {o.proposerName}{o.proposedBy !== o.addedBy && " · افزودهٔ " + o.offererName}</small>
       {!!o.count && <span>{o.voters.map(v => v.name).join("، ")}</span>}
     </Button>)}
     <ErrorText error={save.error} />
@@ -168,7 +168,7 @@ export function PollCard({ poll }: { poll: Poll }) {
       {myVote && <Button onClick={() => vote()} disabled={save.isPending}>پس گرفتن رأی</Button>}
       {poll.options.length < 8 && <Button onClick={() => show("offer")}>افزودن گزینه</Button>}
       <Button onClick={() => show("close")} disabled={save.isPending}>انتخاب برنده</Button>
-      <Button onClick={() => show("cancel")}>لغو رأی‌گیری</Button>
+      <Button className="button danger" onClick={() => show("cancel")}>لغو رأی‌گیری</Button>
     </div>}
     {mode === "offer" && <PollBuilder poll={poll} date={poll.mealDate} slot={poll.mealSlot} dismiss={dismiss} />}
     {(mode === "close" || mode === "cancel") && <Finalize id={poll.id} cancel={mode === "cancel"} dismiss={dismiss} />}

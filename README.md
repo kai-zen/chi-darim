@@ -2,17 +2,21 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+For a fresh local checkout, use Node.js 24 and run these commands from the project root in PowerShell.
+
+```powershell
+npm ci
+if (!(Test-Path .env.local)) { Copy-Item .env.example .env.local }
+```
+
+Check that `.env.local` points to the local development database (`DATABASE_PATH=./family-dev.sqlite`) and that your shell does not override it. Run the migrations to create the database and seed the four family profiles before starting Next.js.
 
 ```bash
+npm run migrate
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
+
+Restart the development server if it was already running when you created `.env.local`. [The users endpoint](http://localhost:3000/api/users) should return four profiles. A missing database path or uninitialized database can cause HTTP 500 here.
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 

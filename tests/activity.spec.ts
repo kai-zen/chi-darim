@@ -28,7 +28,7 @@ test("immutable shopping snapshot, one selected detail per batch, buy and undo f
     const url = new URL(r.url());
     if (r.method() === "GET" && url.pathname.startsWith("/api/")) reads.push(url.pathname);
   });
-  await open(page, "داداش");
+  await open(page, "عرشیا");
   const cards = page.locator(".activity");
   await expect(cards).toHaveCount(13);
   expect(reads).toEqual(["/api/users","/api/messages"]);
@@ -46,7 +46,7 @@ test("immutable shopping snapshot, one selected detail per batch, buy and undo f
   expect(reads.filter(r => r.startsWith("/api/shopping"))).toEqual(["/api/"+path,"/api/"+path]);
   console.log("13 initial events, 1 profile list, 0 automatic detail GETs. Open plus four-event batch:", reads);
   await dialog.getByRole("checkbox").click();
-  await expect(dialog).toContainText("خریده: داداش");
+  await expect(dialog).toContainText("خریده: عرشیا");
   await dialog.getByText("لغو خرید").click();
   await expect(dialog.getByRole("checkbox")).toBeEnabled();
   const history = (await events(page)).slice(-2);
@@ -65,7 +65,7 @@ test("chat and shopping screen race on the same purchase endpoint", async ({ pag
   const item = await change(page,"shopping",2,{ name: "نان" });
   const other = await browser.newPage({ baseURL, viewport: { width: 360, height: 740 } });
   try {
-    await open(page,"داداش");
+    await open(page,"عرشیا");
     await page.locator(".activity button").click();
     await open(other,"بابا","/shopping");
     const path = "/api/shopping/" + item.id + "/buy";
@@ -88,7 +88,7 @@ test("chat and shopping screen race on the same purchase endpoint", async ({ pag
     expect(actors.sort()).toEqual(["1","4"]);
     expect([...statuses].sort()).toEqual([200,409]);
     const buyer = statuses[0] === 200 ? 4 : 1;
-    const name = buyer === 4 ? "داداش" : "بابا";
+    const name = buyer === 4 ? "عرشیا" : "بابا";
     await expect(page.getByRole("dialog")).toContainText("خریده: " + name);
     await expect(other.locator("article")).toContainText("خریده: " + name);
     const purchases = (await events(page)).filter(e => e.eventType === "shopping.bought");
@@ -106,7 +106,7 @@ test("chat vote, repeated vote, change, retract and close during vote", async ({
   for (const title of ["آش","سوپ"]) ids.push((await change(page,"proposals",2,{ kind:"home", title })).id);
   const poll = await change(page,"polls",1,{ mealDate:today, mealSlot:"lunch",proposalIds:ids });
   const path = "/api/polls/" + poll.id;
-  await open(page,"من");
+  await open(page,"علی");
   const card = page.locator(".activity").filter({ hasText: "آغاز کرد" });
   await card.getByRole("button").click();
   const dialog = page.getByRole("dialog");
@@ -130,7 +130,7 @@ test("chat vote, repeated vote, change, retract and close during vote", async ({
     await route.continue();
   }, { times: 1 });
   await vote(1,409);
-  await expect(dialog).toContainText("بسته شده توسط داداش");
+  await expect(dialog).toContainText("بسته شده توسط عرشیا");
   await expect(options.first()).toBeDisabled();
   const votes = (await events(page)).filter(e => e.eventType?.startsWith("vote."));
   expect(votes.map(e => [e.eventType,e.userId,e.targetType,e.targetId])).toEqual([
@@ -146,7 +146,7 @@ test("proposal details support direct planning and respect later withdrawal", as
   const first = await change(page,"proposals",1,{ kind:"home", title:"عدسی" });
   const second = await change(page,"proposals",2,{ kind:"home", title:"کوکو" });
   await change(page,"proposals/"+second.id,2,{ state:"withdrawn" },"PATCH");
-  await open(page,"داداش");
+  await open(page,"عرشیا");
   const cards = page.locator(".activity");
   await cards.nth(1).getByRole("button").click();
   await expect(page.getByRole("dialog")).toContainText("پس گرفته شده");

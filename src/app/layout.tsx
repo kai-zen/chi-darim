@@ -13,7 +13,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  return <html lang="fa" dir="rtl">
-    <body><FamilyShell>{children}</FamilyShell></body>
-  </html>;
+  return (
+    <html lang="fa" dir="rtl">
+      <body>
+        <FamilyShell>{children}</FamilyShell>
+      </body>
+    </html>
+  );
 }

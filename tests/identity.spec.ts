@@ -28,8 +28,8 @@ test("four profiles, refresh, switch, navigation and invalid storage at 360px", 
   await page.evaluate(k => localStorage.setItem(k, "99"), key);
   await page.reload();
   await expect(choices).toHaveCount(4);
-  await page.getByRole("button", { name: "داداش" }).click();
-  await expect(current).toContainText("داداش");
+  await page.getByRole("button", { name: "عرشیا" }).click();
+  await expect(current).toContainText("عرشیا");
 });
 
 test("family members share catalog and suggestions at 360px", async ({ page }) => {
@@ -109,7 +109,7 @@ test("bread retains its creator, conflicting purchase refreshes, undo and remova
   await page.locator('nav a[href="/"]').click();
   await expect(page.getByText("۱ قلم مانده")).toBeVisible();
   await page.locator("header button").click();
-  await button("داداش").click();
+  await button("عرشیا").click();
   await page.locator('nav a[href="/shopping"]').click();
   const other = await browser.newPage({ baseURL, viewport: { width: 360, height: 740 } });
   try {
@@ -118,13 +118,13 @@ test("bread retains its creator, conflicting purchase refreshes, undo and remova
     const stale = other.getByRole("checkbox", { name: "خریدم" });
     await expect(stale).toBeVisible();
     await page.getByRole("checkbox", { name: "خریدم" }).click();
-    await expect(bread).toContainText("خریده: داداش");
+    await expect(bread).toContainText("خریده: عرشیا");
     await expect(bread).toContainText("اضافه کرده: مامان");
     const conflict = other.waitForResponse(r => r.url().endsWith("/buy"));
     await stale.click();
     expect((await conflict).status()).toBe(409);
-    await expect(other.locator("main").getByRole("alert")).toContainText("داداش");
-    await expect(other.locator("article")).toContainText("خریده: داداش");
+    await expect(other.locator("main").getByRole("alert")).toContainText("عرشیا");
+    await expect(other.locator("article")).toContainText("خریده: عرشیا");
     await other.getByRole("button", { name: "لغو خرید" }).click();
     await expect(stale).toBeVisible();
     await other.reload();
@@ -138,7 +138,7 @@ test("bread retains its creator, conflicting purchase refreshes, undo and remova
   await expect(bread).toHaveCount(0);
   await page.reload();
   await button("حذف‌شده‌ها").click();
-  await expect(bread).toContainText("حذف کرده: داداش");
+  await expect(bread).toContainText("حذف کرده: عرشیا");
   await expect(bread).toContainText("اضافه کرده: مامان");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   await page.locator('nav a[href="/"]').click();
@@ -203,7 +203,7 @@ test.describe("weekly plan", () => {
 });
 
 test("four browser profiles vote, explicitly resolve a tie and review history", async ({ browser, page, baseURL }) => {
-  const people = ["بابا","مامان","من","داداش"];
+  const people = ["بابا","مامان","علی","عرشیا"];
   const others = await Promise.all(people.slice(1).map(() => browser.newPage({ baseURL, viewport: { width: 360, height: 740 } })));
   const pages = [page,...others];
   try {
@@ -254,7 +254,7 @@ test("four browser profiles vote, explicitly resolve a tie and review history", 
     await expect(closer.locator(".today-meal").first()).toContainText("کباب");
     await closer.locator('nav a[href="/plan"]').click();
     await expect(closer.locator(".poll-card")).toContainText("برنده · کباب");
-    await expect(closer.locator(".poll-card")).toContainText("بسته شده توسط داداش");
+    await expect(closer.locator(".poll-card")).toContainText("بسته شده توسط عرشیا");
     await expect(closer.locator(".poll-card .poll-choice").first()).toBeDisabled();
     await page.reload();
     await page.getByText("شروع رأی‌گیری", { exact: true }).click();
