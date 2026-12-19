@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/vazirmatn";
 import "./globals.css";
 import "./meals.css";
+import "./polls.css";
 import FamilyShell from "@/components/family-shell";
 
 export const metadata: Metadata = {

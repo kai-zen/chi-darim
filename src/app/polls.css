@@ -1,0 +1,17 @@
+.poll-card, .today-meal { display: grid; min-width: 0; gap: 10px; padding: 16px; border: 1px solid var(--line); background: #fffdfa; border-radius: 20px; }
+.poll-card p { margin: 0; }
+.poll-actions { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--accent); }
+button.poll-choice { display: grid; width: 100%; justify-content: stretch; gap: 4px; background: white; text-align: right; border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+button.poll-choice[aria-pressed=true] { border-color: var(--accent); background: #ffe7c8; }
+.poll-choice:disabled { opacity: 1; cursor: default; }
+.poll-choice .line > span { flex: none; }
+.poll-choice small { color: var(--muted); }
+.today-meal { align-content: start; padding: 12px; }
+.today-meal small { color: var(--muted); }
+.today-meal b, .history-link { color: var(--accent); }
+.history-link { display: flex; align-items: center; }
+.meals footer { flex-wrap: wrap; }
+.meals footer button { min-width: fit-content; }
+.day-poll { color: var(--accent); display: inline-flex; align-items: center; padding-inline-end: 14px; }
+.poll-history { display: grid; gap: 14px; }
+.poll-history h2 { font-weight: 850; font-size: 1.15rem; }

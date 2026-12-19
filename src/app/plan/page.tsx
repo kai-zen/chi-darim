@@ -1,9 +1,11 @@
 "use client";
 
-import { useContext, useState } from "react";
+import { Suspense, useContext, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Moon, Plus, Sun } from "lucide-react";
 import { Actor } from "@/components/family-shell";
+import { PollBuilder, PollCard, usePolls } from "@/components/polls";
 import { Button, Dialog } from "@/components/ui";
 import { ProposalForm } from "@/components/proposal-form";
 import { Results, useFeedback, useList } from "@/components/meal-ui";
@@ -42,7 +44,9 @@ function MealDialog({ address, entry, close, done }: {
   const [cancel, confirmCancel] = useState(false);
   const actor = useContext(Actor)!;
   const client = useQueryClient();
-  const refresh = () => client.invalidateQueries({ queryKey: ["plan"] });
+  const refresh = async () => {
+    await Promise.all(["plan", "home", "polls"].map(key => client.invalidateQueries({ queryKey: [key] })));
+  };
   const save = useMutation({
     mutationFn: (body: Change) => api<PlanEntry>(`/api/plan/${date}/${slot}`, {
       method: "state" in body ? "PATCH" : "PUT", actorId: actor.id, body,
@@ -85,11 +89,26 @@ function MealDialog({ address, entry, close, done }: {
 }
 
 export default function Plan() {
-  const [from, go] = useState<string | null>(null);
+  return <Suspense fallback={<p>در حال دریافت برنامه…</p>}><Week /></Suspense>;
+}
+
+function Week() {
+  const requested = useSearchParams().get("date");
+  const [from, go] = useState<string | null>(() =>
+    requested && /^\d{4}-\d{2}-\d{2}$/.test(requested) && addDays(requested, 0) === requested ?
+      weekOf(requested)[0] : null);
   const [editing, edit] = useState<Address>();
   const { toast, setMessage } = useFeedback();
   const plan = useQuery({ queryKey: ["plan", from], queryFn: () => planWeek(from), retry: false });
   const days = plan.data ? weekOf(from ?? plan.data.today) : [];
+  const polls = usePolls(days[0], days[6]);
+  const [start, build] = useState<string>();
+  const positioned = useRef(false);
+  useEffect(() => {
+    if (!plan.data || positioned.current) return;
+    positioned.current = true;
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, [plan.data]);
   function entry(date: string, slot: Slot) {
     return plan.data?.entries.find(row => row.mealDate === date && row.mealSlot === slot);
   }
@@ -106,7 +125,7 @@ export default function Plan() {
         <strong>{jalali(days[0])} تا {jalali(days[6])}</strong>
         <Button aria-label="هفته بعد" onClick={() => go(addDays(days[0], 7))}><ChevronLeft /></Button>
       </div>
-      {days.map((date, index) => <section key={date} className="day" aria-current={date === plan.data.today ? "date" : undefined}>
+      {days.map((date, index) => <section key={date} id={"day-" + date} className="day" aria-current={date === plan.data.today ? "date" : undefined}>
         <h2>{weekdays[index]} <time dateTime={date}>{jalali(date)}</time>
           {date === plan.data.today && <span>امروز</span>}</h2>
         <div className="day-slots">
@@ -123,7 +142,17 @@ export default function Plan() {
             </Button>;
           })}
         </div>
+        {polls.data?.filter(p => p.state === "open" && p.mealDate === date).map(p =>
+          <a className="day-poll" key={p.id} href={"#poll-" + p.id}>رأی‌گیری {slots[p.mealSlot]}</a>)}
+        <Button className="day-poll" onClick={() => build(date)}>شروع رأی‌گیری</Button>
       </section>)}
+      <section id="polls" className="poll-history">
+        <h2>رأی‌گیری‌ها و سابقهٔ این هفته</h2>
+        {polls.isError && <Button onClick={() => polls.refetch()}>دریافت دوبارهٔ رأی‌گیری‌ها</Button>}
+        {polls.data?.length === 0 && <p>برای این هفته رأی‌گیری ثبت نشده است.</p>}
+        {polls.data?.map(p => <div key={p.id} id={"poll-" + p.id}><PollCard poll={p} /></div>)}
+      </section>
+      {start && <PollBuilder date={start} dismiss={() => build(undefined)} />}
     </>}
     {editing && <MealDialog address={editing} entry={entry(editing.date, editing.slot)}
       close={() => edit(undefined)} done={message => { edit(undefined); setMessage(message); }} />}

@@ -6,7 +6,8 @@ import { activity } from "./activity";
 import { database } from "./db";
 import { ApiError } from "./errors";
 
-const date = z.iso.date().refine(value => !value.startsWith("0000"));
+export const mealDate = z.iso.date().refine(value => !value.startsWith("0000"));
+const date = mealDate;
 const address = z.strictObject({ date, slot: z.enum(["lunch", "dinner"]) });
 const range = z.strictObject({ from: date, to: date });
 const assignment = z.strictObject({
@@ -22,18 +23,29 @@ const select = `SELECT m.id,m.meal_date AS mealDate,m.meal_slot AS mealSlot,
   FROM meal_plan m JOIN proposals p ON p.id=m.proposal_id
   JOIN users c ON c.id=m.created_by JOIN users u ON u.id=m.updated_by`;
 
-export function readPlan(query: Record<string, string>) {
-  let today: string;
+export function familyToday() {
   try {
-    today = familyDate(new Date(), process.env.FAMILY_TIME_ZONE ?? "");
+    return familyDate(new Date(), process.env.FAMILY_TIME_ZONE ?? "");
   } catch {
     throw new ApiError(500, "TIME_ZONE", "منطقهٔ زمانی خانواده در سرور تنظیم نشده یا نامعتبر است.");
   }
-  const week = weekOf(today);
-  const { from, to } = Object.keys(query).length ? range.parse(query) : { from: week[0], to: week[6] };
+}
+
+export function dateRange(query: Record<string, string>, today?: string) {
+  if (!Object.keys(query).length) {
+    const week = weekOf(today ?? familyToday());
+    return { from: week[0], to: week[6] };
+  }
+  const { from, to } = range.parse(query);
   if (from > to || daysBetween(from, to) > 30) {
     throw new ApiError(400, "INVALID_RANGE", "بازهٔ برنامه باید بین ۱ تا ۳۱ روز باشد.");
   }
+  return { from, to };
+}
+
+export function readPlan(query: Record<string, string>) {
+  const today = familyToday();
+  const { from, to } = dateRange(query, today);
   const data = database().prepare<[string, string], PlanEntry>(select + `
     WHERE m.meal_date BETWEEN ? AND ? ORDER BY m.meal_date, m.meal_slot='dinner'`).all(from, to);
   return { today, data };
@@ -43,7 +55,7 @@ function conflict(message: string): never {
   throw new ApiError(409, "PLAN_CONFLICT", message);
 }
 
-function validateProposal(id: number, date: string, slot: string) {
+export function validateProposal(id: number, date: string, slot: string) {
   const proposal = database().prepare<[number], {
     state: string; proposed_date: string | null; proposed_slot: string | null;
   }>("SELECT state,proposed_date,proposed_slot FROM proposals WHERE id=?").get(id);
@@ -54,7 +66,8 @@ function validateProposal(id: number, date: string, slot: string) {
   }
 }
 
-export function writePlan(method: "PUT" | "PATCH", actor: number, params: unknown, input: unknown) {
+export function writePlan(method: "PUT" | "PATCH", actor: number, params: unknown, input: unknown,
+  sourcePollId: number | null = null) {
   const { date, slot } = address.parse(params);
   const change = method === "PUT" ? assignment.parse(input) : transition.parse(input);
   const db = database();
@@ -65,17 +78,17 @@ export function writePlan(method: "PUT" | "PATCH", actor: number, params: unknow
       if (db.prepare("SELECT 1 FROM polls WHERE meal_date=? AND meal_slot=? AND state='open'").get(date, slot)) {
         conflict("ابتدا رأی‌گیری باز این وعده را ببندید یا لغو کنید.");
       }
-      if (old?.proposalId === change.proposalId && old.state !== "cancelled") return { data: old, status: 200 };
+      if (!sourcePollId && old?.proposalId === change.proposalId && old.state !== "cancelled") return { data: old, status: 200 };
       if (old?.state === "eaten") conflict("ابتدا وعدهٔ خورده‌شده را به برنامه برگردانید.");
       if (old && !change.replaceExistingPlan) conflict("جایگزینی این وعده به تأیید نیاز دارد.");
       validateProposal(change.proposalId, date, slot);
       if (old) {
-        db.prepare(`UPDATE meal_plan SET proposal_id=?,source_poll_id=NULL,state='planned',
+        db.prepare(`UPDATE meal_plan SET proposal_id=?,source_poll_id=?,state='planned',
           updated_by=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`)
-          .run(change.proposalId, actor, old.id);
+          .run(change.proposalId, sourcePollId, actor, old.id);
       } else {
-        db.prepare(`INSERT INTO meal_plan(meal_date,meal_slot,proposal_id,created_by,updated_by)
-          VALUES (?,?,?,?,?)`).run(date, slot, change.proposalId, actor, actor);
+        db.prepare(`INSERT INTO meal_plan(meal_date,meal_slot,proposal_id,source_poll_id,created_by,updated_by)
+          VALUES (?,?,?,?,?,?)`).run(date, slot, change.proposalId, sourcePollId, actor, actor);
       }
     } else {
       if (!old) throw new ApiError(404, "NOT_FOUND", "این وعده هنوز برنامه ندارد.");

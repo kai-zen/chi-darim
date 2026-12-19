@@ -10,8 +10,9 @@ import { Button, Dialog } from "./ui";
 
 type Resource = Catalog | "proposals";
 
-export function useList<T>(resource: Resource, params: Record<string, string>) {
+export function useList<T>(resource: Resource, params: Record<string, string>, enabled = true) {
   const result = useInfiniteQuery({
+    enabled,
     queryKey: [resource, params],
     initialPageParam: null as number | null,
     queryFn: ({ pageParam }) => {
@@ -25,9 +26,11 @@ export function useList<T>(resource: Resource, params: Record<string, string>) {
   return { ...result, rows: result.data?.pages.flatMap(page => page.data) ?? [] };
 }
 
-export function Results<T>({ list, children, empty, preview }: {
+export function Results<T>({ list, children, empty, preview, previewRows }: {
+  previewRows?: T[];
   list: ReturnType<typeof useList<T>>; children: ReactNode; empty: ReactNode; preview?: boolean;
 }) {
+  if (preview && previewRows) return previewRows.length ? children : <div className="empty">{empty}</div>;
   if (list.isPending) return <div className="loading" role="status">در حال دریافت…</div>;
   return <>
     {list.isError && <p role="alert">اتصال برقرار نیست <Button onClick={() => list.refetch()}>تلاش دوباره</Button></p>}
@@ -54,7 +57,10 @@ export function Editor({ resource, id, title, submit, fields, children, close, d
 }) {
   const actor = useContext(Actor)!;
   const client = useQueryClient();
-  const refresh = () => client.invalidateQueries({ queryKey: [resource] });
+  const refresh = async () => {
+    await client.invalidateQueries({ queryKey: [resource] });
+    if (resource === "proposals") await client.invalidateQueries({ queryKey: ["home"] });
+  };
   const save = useMutation({
     mutationFn: (body: unknown) => api(`/api/${resource}${id ? "/" + id : ""}`, {
       method: id ? "PATCH" : "POST", actorId: actor.id, body,

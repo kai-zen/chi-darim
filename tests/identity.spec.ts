@@ -172,3 +172,79 @@ test.describe("weekly plan", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   });
 });
+
+test("four browser profiles vote, explicitly resolve a tie and review history", async ({ browser, page, baseURL }) => {
+  const people = ["بابا","مامان","من","داداش"];
+  const others = await Promise.all(people.slice(1).map(() => browser.newPage({ baseURL, viewport: { width: 360, height: 740 } })));
+  const pages = [page,...others];
+  try {
+    for (const title of ["عدسی","کباب","ماهی"]) {
+      const response = await page.request.post("/api/proposals", {
+        headers: { "X-Actor-Id": "2" }, data: { kind: "home", title },
+      });
+      expect(response.status()).toBe(201);
+    }
+    await page.goto("/");
+    await page.getByRole("button", { name: people[0], exact: true }).click();
+    await page.getByText("شروع رأی‌گیری", { exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    for (const title of ["عدسی","کباب"]) await dialog.locator(".poll-choice").filter({ hasText: title }).click();
+    await dialog.getByText("ایجاد رأی‌گیری").click();
+    await expect(dialog).toBeHidden();
+    await page.getByText("افزودن گزینه").click();
+    await dialog.locator(".poll-choice").filter({ hasText: "ماهی" }).click();
+    await dialog.getByText("ثبت گزینه").click();
+    await expect(dialog).toBeHidden();
+    for (const [index,member] of pages.entries()) {
+      if (index) {
+        await member.goto("/");
+        await member.getByRole("button", { name: people[index], exact: true }).click();
+      }
+      const card = member.locator(".poll-card");
+      await card.locator(".poll-choice").filter({ hasText: index < 2 ? "عدسی" : "کباب" }).click();
+      await expect(card.getByText("پس گرفتن رأی")).toBeEnabled();
+      if (index === 0) {
+        await card.getByText("پس گرفتن رأی").click();
+        await expect(card).toContainText("۰ از ۴ رأی");
+        await card.locator(".poll-choice").filter({ hasText: "عدسی" }).click();
+        await expect(card.getByText("پس گرفتن رأی")).toBeEnabled();
+      }
+    }
+    const closer = pages[3];
+    const card = closer.locator(".poll-card");
+    await expect(card).toContainText("۴ از ۴ رأی");
+    await expect(card).toContainText("تساوی");
+    await card.getByText("انتخاب برنده").click();
+    const final = closer.getByRole("dialog");
+    await expect(final).toContainText("مساوی");
+    await expect(final.getByText("تأیید و ثبت در برنامه")).toBeDisabled();
+    await final.locator(".poll-choice").filter({ hasText: "ماهی" }).click();
+    await expect(final).toContainText("بیشترین رأی را ندارد");
+    await final.locator(".poll-choice").filter({ hasText: "کباب" }).click();
+    await final.getByText("تأیید و ثبت در برنامه").click();
+    await expect(closer.locator(".today-meal").first()).toContainText("کباب");
+    await closer.locator('nav a[href="/plan"]').click();
+    await expect(closer.locator(".poll-card")).toContainText("برنده · کباب");
+    await expect(closer.locator(".poll-card")).toContainText("بسته شده توسط داداش");
+    await expect(closer.locator(".poll-card .poll-choice").first()).toBeDisabled();
+    await page.reload();
+    await page.getByText("شروع رأی‌گیری", { exact: true }).click();
+    for (const title of ["عدسی","کباب"]) await dialog.locator(".poll-choice").filter({ hasText: title }).click();
+    await dialog.getByText("ایجاد رأی‌گیری").click();
+    await page.locator(".poll-card").getByText("انتخاب برنده").click();
+    await expect(dialog).toContainText("بدون رأی");
+    await dialog.locator(".poll-choice").filter({ hasText: "عدسی" }).click();
+    await expect(dialog.getByText("تأیید و ثبت در برنامه")).toBeDisabled();
+    await dialog.getByText(/جایگزینی/).click();
+    await dialog.getByText("تأیید و ثبت در برنامه").click();
+    await expect(page.locator(".today-meal").first()).toContainText("عدسی");
+    await page.getByText("شروع رأی‌گیری", { exact: true }).click();
+    await dialog.getByRole("combobox", { name: "وعده" }).selectOption("dinner");
+    for (const title of ["عدسی","کباب"]) await dialog.locator(".poll-choice").filter({ hasText: title }).click();
+    await dialog.getByText("ایجاد رأی‌گیری").click();
+    await page.locator(".poll-card").getByText("لغو رأی‌گیری").click();
+    await dialog.getByText("تأیید لغو رأی‌گیری").click();
+    await expect(page.locator(".poll-card")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  } finally { await Promise.all(others.map(p => p.close())); }
+});

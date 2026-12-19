@@ -33,8 +33,11 @@ export function listRoute(list: (query: unknown) => Page<{ id: number }>) {
   };
 }
 
-export async function body(request: Request) {
-  try { return await request.json(); }
+export async function body(request: Request, allowEmpty = false) {
+  try {
+    const text = await request.text();
+    return allowEmpty && !text ? {} : JSON.parse(text);
+  }
   catch { throw new ApiError(400, "INVALID_JSON", "درخواست نامعتبر است."); }
 }
 
